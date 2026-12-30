@@ -1,0 +1,469 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:;base-uri 'none';form-action 'none'"><title>接入向导 · 原型对照台</title>
+<style>body{display:grid;place-items:center;min-height:96vh;background:#ecf5f1;font:16px system-ui}#begin{padding:12px 22px;border:0;border-radius:10px;color:white;background:#006952;font:inherit;cursor:pointer}.p0{border:0;border-radius:18px;padding:0;color:#163b35;background:white;box-shadow:0 20px 80px #06272030;font:14px/1.55 "Microsoft YaHei",system-ui,sans-serif;width:min(850px,96vw);max-width:96vw;max-height:95vh;overflow:auto}
+.p0::backdrop{background:#102b2a64;backdrop-filter:blur(3px)}
+.p0 *{box-sizing:border-box}
+.p0 button,.p0 select,.p0 input:not([type=checkbox]){font:inherit;color:inherit;background:white;border:1px solid #cbdad5;padding:8px 13px;border-radius:8px;max-width:100%;height:auto;line-height:1.4;min-height:36px}
+.p0 button{cursor:pointer;white-space:nowrap;font-size:13px;font-weight:550}
+.p0 button:hover{background:#edf7f3;border-color:#80b5a6}
+.p0 button:disabled{opacity:.42;cursor:default}
+.p0 input[type=checkbox]{width:16px;height:16px;accent-color:#04715a;cursor:pointer;flex-shrink:0}
+.p0 .pPrimary{background:#006952;color:white;border-color:#006952}
+.p0 .pPrimary:hover{background:#004a3c}
+.p0 button:focus-visible,.p0 input:focus-visible,.p0 select:focus-visible{outline:3px solid #88bfda;outline-offset:2px}
+.p0 .pHead,.p0 .pFoot,.p0 .pLine,.p0 .pProject{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.p0 .pHead,.p0 .pFoot{padding:14px 24px;min-height:56px}
+.p0 .pFoot{border-top:1px solid #e2eae6}
+.p0 .pFoot:empty{display:none}
+.p0 .pHead{border-bottom:1px solid #e2eae6;font-size:17px}
+.p0 .pSpacer{flex:1}
+.p0 .pError{color:#ac3a21}
+.p0 .pMuted,.p0 small{color:#55706a;font-size:13px;line-height:1.65}
+.p0 h2{font-size:26px;line-height:1.35;margin:10px 0}
+.p0 p,.p0 li{margin:9px 0;line-height:1.7;overflow-wrap:anywhere}
+.p0 .wSteps{padding:15px 24px;background:#f3f6f5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.p0 .wSteps b{color:#697c76;font-size:13px;padding-bottom:9px;border-bottom:3px solid #d9e3df}
+.p0 .wSteps .wPast{border-color:#7dc7af}.p0 .wSteps .wNow{color:#006459;border-color:#00715a}
+.p0 .wScroll{padding:18px 25px;overflow:auto;max-height:calc(94vh - 244px);min-height:170px}
+.p0 .wIntro,.p0 .wReady{background:#eef7f3;border-radius:14px;padding:22px 25px}
+.p0 .wIntro .pLine{margin-top:22px}
+.p0 .pProject{margin-bottom:15px;overflow-wrap:anywhere}.p0 .pProject span{flex:1;color:#597069;font-size:13px}
+.p0 .pFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:11px 0}
+.p0 .pFields.wAddress{grid-template-columns:150px minmax(0,1fr)}
+.p0 .pFields.wSize{grid-template-columns:repeat(3,minmax(0,1fr))}
+.p0 label{display:block;font-size:13px;font-weight:500}
+.p0 label input:not([type=checkbox]),.p0 label select{display:block;width:100%;margin-top:5px}
+.p0 .wPage,.p0 .wItem{border:1px solid #d7e3dd;border-radius:11px;padding:14px 18px;margin:12px 0}
+.p0 details summary{font-size:13px;color:#006751;cursor:pointer}
+.p0 #wFilter{flex:1}
+.p0 .wItem>label,.p0 .wAssign label,.p0 .wTrust{display:flex;align-items:center;gap:10px;cursor:pointer}
+.p0 .wItem>label span{flex:1;overflow-wrap:anywhere}
+.p0 .wItem small{display:block}
+.p0 .wItem strong{font:600 15px monospace;color:#07634d}
+.p0 .wItem:has(>label input:checked){background:#f2faf6;border-color:#7dbca6}
+.p0 .wAssign{display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px;padding:9px 0 0 28px}
+.p0 .wAssign details{flex-basis:100%}
+.p0 .wTrust{margin-top:16px;font-size:14px}
+.p0 pre{padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f5f4}
+.p0 #wTip{margin:0 24px 10px}.p0 #wTip:empty{display:none}
+@media(max-width:650px){.p0 .wSteps{grid-template-columns:repeat(2,1fr);padding:10px}.p0 .pFields,.p0 .pFields.wAddress{grid-template-columns:1fr}.p0 .wScroll{padding:14px}.p0 .wPage,.p0 .wItem{padding:10px}.p0 .pHead,.p0 .pFoot{padding:12px}.p0 .wSteps b{padding-bottom:2px}}
+</style>
+<button id="begin">重新打开接入向导</button><script>const projectSetup=((makeKit)=>{
+// Share the literal locator and value validation with the local writer.
+function check(ok,msg){if(!ok)throw Error(msg)}
+const id=v=>typeof v==='string'&&/^[\w.:-]{1,80}$/.test(v)
+const colorSet=new Set(['background-color','color','border-color'])
+const lengths=['font-size','border-radius','border-width','width','height','padding','padding-left','padding-right','padding-top','padding-bottom','line-height','letter-spacing','margin-top','margin-left','margin-right','margin-bottom','row-gap','column-gap']
+const cssName=k=>k.replace(/-([a-z])/g,(_,c)=>c.toUpperCase())
+const wait=ms=>new Promise(r=>setTimeout(r,ms))
+function numeric(p,v){
+ check(typeof v==='string'&&v.length<=16,'参数格式不正确。')
+ if(colorSet.has(p)){check(/^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(v),'请输入六位色值。');return v.toLowerCase().replace(/^#([a-f\d])([a-f\d])([a-f\d])$/,'#$1$1$2$2$3$3')}
+ check(/^-?(?:0|[1-9]\d{0,3})(?:\.\d{1,2})?$/.test(v),'请填写普通数字，最多两位小数。')
+ const n=Number(v)
+ if(p==='opacity')check(n>=0&&n<=1,'不透明度须在 0 到 1 之间。')
+ else if(p==='font-weight')check(Number.isInteger(n)&&n>=1&&n<=1000,'字重范围为 1 到 1000。')
+ else check(lengths.includes(p)&&n<=(['font-size','letter-spacing'].includes(p)?300:2400)&&n>=(p==='letter-spacing'||p.startsWith('margin-')?-300:0),'这个值超出可调整的范围。')
+ return String(n)
+}
+const inCSS=(p,v)=>v+(lengths.includes(p)?'px':'')
+function observed(m,b){
+ const value=m.style[cssName(b.property)]
+ check(value,'此浏览器未返回对应属性。')
+ if(colorSet.has(b.property)){
+  const a=value.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/)
+  return a?'#'+a.slice(1).map(x=>Number(x).toString(16).padStart(2,'0')).join(''):value
+ }
+ return value.replace(/px$/,'')
+}
+function isExpected(m,b,v){
+ const actual=observed(m,b)
+ return actual===v||(!colorSet.has(b.property)&&Math.abs(Number(actual)-Number(v))<.03)
+}
+function vueStyles(text){
+ const blocks=[],tag=/<(script|template|style)(?=[\s>])((?:"[^"]*"|'[^']*'|[^'"<>])*)>/iy
+ let pos=0
+ while(pos<text.length){
+  if(/\s/.test(text[pos])){pos++;continue}
+  if(text.startsWith('<!--',pos)){
+   const end=text.indexOf('-->',pos+4)
+   check(end!==-1,'Vue 注释未闭合。')
+   pos=end+3;continue
+  }
+  tag.lastIndex=pos
+  const match=tag.exec(text)
+  check(match,'无法确认 Vue 顶层结构，请将要调的样式放进独立 CSS 文件。')
+  const type=match[1].toLowerCase(),attrs=match[2]
+  pos=tag.lastIndex
+  if(/\/\s*$/.test(attrs))continue
+  const end=type==='template'?/<!--[\s\S]*?-->|<\/?template(?=[\s>])(?:"[^"]*"|'[^']*'|[^'"<>])*>/gi:new RegExp('</'+type+'\\s*>','gi')
+  end.lastIndex=pos
+  for(let depth=1;depth>0;){
+   const close=end.exec(text)
+   check(close,'Vue 文件中有未闭合的区块，未定位样式。')
+   if(close[0].startsWith('<!--')||/\/\s*>$/.test(close[0]))continue
+   depth+=close[0].startsWith('</')?-1:1
+   if(!depth&&type==='style'){
+    check(/^(?:\s+(?:scoped|module(?:\s*=\s*(?:"[^"]*"|'[^']*'))?|lang\s*=\s*(?:"css"|'css'|css)))*\s*$/i.test(attrs),'此 Vue 组件包含外链或预处理样式，请改用独立的普通 CSS 参数。')
+    blocks.push([pos,text.slice(pos,close.index)])
+   }
+  }
+  pos=end.lastIndex
+ }
+ return blocks
+}
+function findSlot(text,b){
+ let unit='',candidates=[]
+ const {property:prop,file}=b,amount=lengths.includes(prop)
+ if(/\.(?:css|vue)$/.test(file)){
+  const css=b.cssVar||prop
+  check(!b.cssVar||/^--[a-zA-Z_][\w-]*$/.test(b.cssVar),'变量名称无效。')
+  check(typeof b.rule==='string'&&b.rule.trim().length>0&&b.rule.length<160,'样式需填写完整的单条选择器。')
+  const pieces=file.endsWith('.vue')?vueStyles(text):[[0,text]]
+  for(const [base,part] of pieces){
+   const flat=part.replace(/\/\*[\s\S]*?\*\//g,s=>' '.repeat(s.length))
+   for(const match of flat.matchAll(/(?<![^{}])([^{}]+)\{([^{}]*)\}/g)){
+    if(match[1].trim()!==b.rule.trim())continue
+    const attr=new RegExp('((?:^|;)\\s*'+css+'\\s*:\\s*)([^;]+)','g')
+    for(const m of match[2].matchAll(attr)){
+     const off=base+match.index+match[1].length+1+m.index+m[1].length
+     const literal=m[2].trim().replace(/\s*!important$/i,'')
+     check(text.slice(off,off+literal.length)===literal,'样式值被注释分隔，无法精确替换。')
+     candidates.push([off,literal])
+    }
+   }
+  }
+  unit=amount?'px':''
+ }else{
+  check(/\.(?:jsx|tsx|js|ts)$/.test(file),'仅支持 CSS、Vue style 和带明确标记的 JS/TS/JSX/TSX。')
+  const anchor='/* tune:'+b.key+' */',hits=text.split(anchor)
+  check(hits.length===2,'请为样式字面量添加唯一标记 '+anchor)
+  const [prefix,tail]=hits
+  check(new RegExp('(?:^|[,{\\s])'+cssName(prop)+'\\s*:\\s*$').test(prefix),'标记须紧跟对应的样式属性名和冒号。')
+  const m=tail.match(/^(\s*)(['"]?)(-?(?:0|[1-9]\d*)(?:\.\d+)?(?:px)?|#[a-f\d]{3}(?:[a-f\d]{3})?)\2(?=\s*[,}])/i)
+  check(m&&(!colorSet.has(prop)||m[2])&&(!amount||!!m[2]===m[3].endsWith('px')),'仅支持直接的样式数值、带 px 的字符串或十六进制颜色。')
+  candidates.push([prefix.length+anchor.length+m[1].length+m[2].length,m[3]])
+  unit=amount&&m[2]?'px':''
+ }
+ check(candidates.length===1,'「'+b.label+'」找到 '+candidates.length+' 个位置，请检查文件、选择器和重名属性。')
+ const [pos,val]=candidates[0]
+ if(unit)check(val.endsWith(unit)||val==='0','暂只支持 px 或 0。')
+ const current=numeric(prop,unit?val.replace(/px$/,''):val)
+ const row=text.slice(0,pos).split(/\r\n?|\n/)
+ const left=row.at(-1).slice(-78),right=text.slice(pos+val.length).split(/\r|\n/,1)[0].slice(0,80)
+ return {pos,raw:val,unit,current,line:row.length,left,right,file}
+}
+
+
+const dialog=document.createElement('dialog')
+dialog.id='setupWizard';dialog.className='p0'
+document.body.append(dialog)
+const q=s=>dialog.querySelector(s),all=s=>Array.from(dialog.querySelectorAll(s))
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const action=(cmd,label,cls='')=>'<button type="button" class="'+cls+'" data-setup="'+cmd+'">'+label+'</button>'
+const opts=(list,pick)=>list.map(([v,t])=>'<option value="'+esc(v)+'" '+(v===pick?'selected':'')+'>'+esc(t)+'</option>').join('')
+const labels={'border-radius':'圆角','font-size':'字号','background-color':'背景色',color:'文字颜色','border-color':'描边色','border-width':'描边宽度',width:'宽度',height:'高度',padding:'内边距','line-height':'行高','letter-spacing':'字间距','font-weight':'字重',opacity:'不透明度','row-gap':'行间隔','column-gap':'列间隔'}
+for(const dir of ['top','left','right','bottom'])for(const prop of ['padding','margin'])labels[prop+'-'+dir]=({top:'上',bottom:'下',left:'左',right:'右'})[dir]+(prop==='padding'?'内边距':'外边距')
+const sample={"entries":[{"pageId":"fruit","pageName":"山丘果集","stateId":"choose","stateName":"预约前","width":390,"height":660,"url":"http://127.0.0.1:49272/#choose"},{"pageId":"fruit","pageName":"山丘果集","stateId":"booked","stateName":"已预约","width":390,"height":660,"url":"http://127.0.0.1:49272/#booked"}],"files":{"src/App.vue":"\u003cscript setup>\nimport { ref } from 'vue'\nimport artwork from './art.svg'\n\nconst booked = ref(location.hash === '#booked')\n\u003c/script>\n\n\u003ctemplate>\n  \u003cmain :data-ui-state=\"booked ? 'booked' : 'choose'\">\n    \u003cimg class=\"art\" :src=\"artwork\" alt=\"\" />\n    \u003cdiv class=\"brand\">山丘果集\u003c/div>\n    \u003cdiv class=\"batch\">BASKET　/　03\u003c/div>\n    \u003cdiv class=\"eyebrow\">周日限定 · 产地直达\u003c/div>\n    \u003ch1 data-ui-id=\"title\" data-ui-name=\"活动标题\">初冬蜜橘小箱\u003c/h1>\n    \u003cdiv class=\"copy\">{{ booked ? '已经为你留好一箱，周日见。' : '薄皮多汁，来自山坡上的小果园。' }}\u003c/div>\n    \u003csection>\n      \u003cb>¥ 39\u003c/b>\u003csmall>每箱 2.5 kg\u003c/small>\u003cspan>周日 10:00 自取\u003c/span>\n      \u003cbutton class=\"reserve\" data-ui-id=\"reserve\" data-ui-name=\"预约按钮\"\n              type=\"button\" @click=\"booked = !booked\">\n        {{ booked ? '取消预约' : '预约这一箱' }}\n      \u003c/button>\n    \u003c/section>\n  \u003c/main>\n\u003c/template>\n\n\u003cstyle>\n*{box-sizing:border-box}\nbody{margin:0;font-family:\"Microsoft YaHei\",sans-serif;color:#21392f;background:#ecefe9}\n\u003c/style>\n\n\u003cstyle scoped>\nmain{width:390px;max-width:100%;height:660px;background:#f8f5ed;position:relative;margin:auto;overflow:hidden}\n.art{position:absolute;inset:0;width:100%;pointer-events:none}\n.brand{position:absolute;left:24px;top:25px;font-size:19px;font-weight:bold}\n.batch{position:absolute;right:24px;top:30px;font:bold 12px monospace;color:#586454}\n.eyebrow{position:absolute;top:312px;left:24px;color:#994d26;font-size:14px;font-weight:bold}\nh1{position:absolute;top:343px;left:24px;margin:0;font-size:29px}\n.copy{position:absolute;left:24px;top:389px;color:#526358;font-size:14px}\nsection{position:absolute;left:24px;right:24px;top:432px;background:#ebe8dc;padding:18px;height:188px;border-radius:19px}\nsection b{font-size:26px}\nsection small{display:block;color:#415949;margin-top:4px}\nsection span{position:absolute;right:19px;top:42px;font-size:14px}\n.reserve {\n  position:absolute;\n  left:16px;\n  bottom:20px;\n  width:calc(100% - 32px);\n  height:62px;\n  border:none;\n  cursor:pointer;\n  border-radius:6px;\n  font-size:18px;\n  --action-color:#225948;\n  background-color:var(--action-color);\n  color:white;\n  font-weight:bold;\n}\n\u003c/style>\n","src/main.js":"import { createApp } from 'vue'\nimport App from './App.vue'\ncreateApp(App).mount('#app')\n","index.html":"\u003c!doctype html>\u003chtml lang=\"zh-CN\">\u003chead>\u003cmeta charset=\"utf-8\">\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\u003ctitle>山丘果集 · Vue 本机示例\u003c/title>\u003c/head>\u003cbody>\u003cdiv id=\"app\">\u003c/div>\u003cscript type=\"module\" src=\"/src/main.js\">\u003c/script>\u003c/body>\u003c/html>"}}
+let st,epoch=0
+function save(name,text){
+ const a=document.createElement('a');a.download=name
+ a.href=URL.createObjectURL(new Blob([text],{type:name.endsWith('.json')?'application/json':'text/plain;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),8000)
+}
+function open(){
+ if(!dialog.open)dialog.showModal()
+ if(!st)reset()
+}
+function reset(){
+ epoch++;st={step:0,pages:[],candidates:[],files:new Map(),selected:new Set(),notes:[],id:'my-project',version:'dev-1',title:'',demo:false,filter:''}
+ render()
+}
+const tip=(s,bad=false)=>{q('#wTip').textContent=s;q('#wTip').className=bad?'pError':'pMuted'}
+function labelText(s,key,v,extra=''){
+ return '<label>'+s+'<input data-w="'+key+'" value="'+esc(v)+'" '+extra+'></label>'
+}
+function projectPath(p){
+ return p.length<230&&p.split('/').every(n=>/^[\p{L}\d_.@ -]+$/u.test(n)&&!n.startsWith('.')&&!/[. ]$/.test(n)&&! /^(node_modules|public|dist|build|coverage|out|vendor|target|__pycache__|动态项目接入)$/i.test(n))
+}
+async function folder(input){
+ const files=Array.from(input)
+ const token=++epoch,data=new Map()
+ const filtered=files.map(f=>[f,(f.webkitRelativePath||f.name).replace(/^[^/]+\//,'')]).filter(([f,p])=>projectPath(p)&&/\.(?:css|vue|html?|[jt]sx?)$/.test(p)&&!/(?:\.min\.|(?:^|\/)(?:credentials?|secrets?|tokens?|private|auth|config|env)\.)/i.test(p)&&f.size<=1048576)
+ check(filtered.length&&filtered.length<=600&&filtered.reduce((n,[f])=>n+f.size,0)<=24*1024*1024,'请选择包含 HTML、样式或前端组件的项目目录。最多读取 600 份符合条件的文件，合计 24 MB。')
+ tip('正在本地读取样式，不会运行代码…')
+ for(const [file,path] of filtered){
+  if(token!==epoch)return
+  const source=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(await file.arrayBuffer())
+  check(!data.has(path),'有重名路径，请一次只选一个项目。');data.set(path,source)
+ }
+ if(token!==epoch)return
+ const title=files[0].webkitRelativePath?.split('/')[0]||'本机项目'
+ discover(data,title,false)
+}
+function discover(files,title,demo){
+ reset()
+ st.files=files;st.title=title;st.demo=demo
+ st.id=demo?'orchard-vue':(/^[a-zA-Z][\w-]{0,50}$/.test(title)?title:'my-project')
+ const map=new Map(),markers=new Set(),ids=new Set()
+ for(const [file,raw] of files){
+  if(file.endsWith('.css'))continue
+  const source=raw.replaceAll('\\"','"').replace(/<!--[\s\S]*?-->/g,'')
+  for(const m of source.matchAll(/<([a-z][\w-]*)\s([^<>]{0,1200})>/gi)){
+   const attrs=m[2],val=k=>attrs.match(new RegExp('(?:^|\\s)'+k+'\\s*=\\s*["\\x27]([^"\\x27]{1,80})["\\x27]'))?.[1]
+   const uid=val('data-ui-id'),name=val('data-ui-name'),cid=val('id')
+   const terms=(val('class(?:Name)?')||'').split(/\s+/).filter(Boolean).map(t=>'.'+t)
+   if(cid)terms.push('#'+cid)
+   if(uid&&id(uid)){ids.add(uid);terms.push('[data-ui-id="'+uid+'"]')}
+   for(const term of terms){
+    const old=map.get(term),v={uid:id(uid)?uid:'',name:name||term,file,term}
+    if(!old)map.set(term,v)
+    else if(old.uid!==v.uid||old.file!==v.file)old.ambiguous=true
+   }
+  }
+  for(const m of source.matchAll(/\/\* tune:([\w.:-]+) \*\//g))markers.add(m[1])
+ }
+ const counts=new Set(),names=new Map()
+ function add(file,rule,prop,cssVar='',anchor='',link=null){
+  if(st.candidates.length>=320)return
+  const sig=JSON.stringify([file,rule,prop,cssVar,anchor])
+  if(counts.has(sig))return
+  counts.add(sig)
+  const found=link||map.get(rule),el=found&&!found.ambiguous?found:null
+  const selector=el?.uid?'[data-ui-id="'+el.uid+'"]':rule
+  if(!selector)return
+  if(!names.has(selector)){
+   let n=names.size+1
+   while(ids.has('part-'+n))n++
+   ids.add('part-'+n)
+   names.set(selector,'part-'+n)
+  }
+  const component=el?.uid||names.get(selector)
+  let key=anchor||'adjust-'+(st.candidates.length+1)
+  while(!anchor&&markers.has(key))key+='x'
+  const b={file,component,property:prop,label:labels[prop],key}
+  if(rule)b.rule=rule
+  if(cssVar)b.cssVar=cssVar
+  try{
+   const slot=findSlot(files.get(file),b)
+   st.candidates.push({b,selector,slot,name:el?.name||selector,registered:!!el?.uid})
+  }catch(e){if(st.notes.length<10)st.notes.push(file+' · '+b.label+'　'+e.message)}
+ }
+ for(const [file,source] of files){
+  if(/\.(?:css|vue)$/.test(file)){
+   let parts
+   try{parts=file.endsWith('.vue')?vueStyles(source):[[0,source]]}catch(e){st.notes.push(file+' · '+e.message);continue}
+   for(const [,part] of parts){
+    const flat=part.replace(/\/\*[\s\S]*?\*\//g,' ')
+    let a=0
+    for(const m of flat.matchAll(/(?<![^{}])([^{}]+)\{([^{}]*)\}/g)){
+     if(++a>1800||counts.size>1800||st.candidates.length>=320)break
+     const rule=m[1].trim()
+     if(!rule||rule.length>=160||/[{},@*:<>]/.test(rule)||/^(body|html|main)$/i.test(rule))continue
+     for(const decl of m[2].split(';')){
+      const i=decl.indexOf(':'),prop=decl.slice(0,i).trim(),v=decl.slice(i+1).trim()
+      if(i<1||!Object.hasOwn(labels,prop))continue
+      const variable=v.match(/^var\(\s*(--[\w-]+)\s*\)$/)?.[1]
+      if(variable||/^(?:-?[\d.]+(?:px)?|#[a-f\d]+)(?:\s*!important)?$/i.test(v))add(file,rule,prop,variable)
+     }
+    }
+   }
+  }else if(/\.[jt]sx?$/.test(file)){
+   if(!source.includes('/* tune:'))continue
+   for(const m of source.matchAll(/\b(\w+)\s*:\s*\/\* tune:([\w.:-]+) \*\//g)){
+    const prop=Object.keys(labels).find(p=>cssName(p)===m[1])
+    const before=source.slice(Math.max(0,m.index-1050),m.index).split('<').at(-1)
+    const uid=before.match(/data-ui-id=["']([\w.:-]+)["']/)?.[1]
+   if(prop&&uid&&m[2].length<=80&&map.has('[data-ui-id="'+uid+'"]'))add(file,'',prop,'',m[2],map.get('[data-ui-id="'+uid+'"]'))
+   }
+  }
+ }
+ st.candidates.sort((a,b)=>Number(b.registered)-Number(a.registered)||a.name.localeCompare(b.name)||Number(b.b.property==='border-radius')-Number(a.b.property==='border-radius'))
+ st.html=[...files.keys()].filter(p=>/\.html?$/.test(p)).sort((a,b)=>a.length-b.length)
+ const vue=[...files.keys()].some(p=>p.endsWith('.vue')),react=[...files.keys()].some(p=>/\.[jt]sx$/.test(p))
+ const kind=vue?'Vue':react?'React / JSX':st.html.length?'HTML':'样式文件'
+ st.stack=kind
+ const firstFile=st.html.find(p=>p==='index.html')||st.html[0]||''
+ st.pages=[{pageId:'page-1',pageName:'主页面',stateName:'默认状态',stateId:'main',width:390,height:844,scrollY:0,kind:vue||react||!firstFile?'url':'file',file:firstFile,url:'',readySelector:''}]
+ if(demo){
+  st.pages=sample.entries.map(e=>({...e,kind:'url',file:'index.html',scrollY:0,readySelector:'[data-ui-state="'+e.stateId+'"]'}))
+  for(const [i,row] of st.candidates.entries())if(row.b.component==='reserve'&&['font-size','border-radius','background-color'].includes(row.b.property))st.selected.add(i)
+ }
+ st.step=1;render()
+}
+function pages(){
+ return '<div class="pProject"><b>'+esc(st.title)+'</b><span>'+esc(st.stack)+'　·　'+st.files.size+' 份源文件　·　'+st.candidates.length+' 个候选参数</span>'+action('reset','换项目')+'</div>'+
+ '<div class="pFields">'+labelText('项目编号','id',st.id,'maxlength="80"')+labelText('版本','version',st.version,'maxlength="80"')+'</div>'+
+ '<p class="pMuted">已有原型时沿用它的编号。每个画面要能独立打开，地址只接受本机 HTTP 测试服务。'+(st.demo?'示例使用附带的 Vue 项目。':'向导不会访问页面。')+'</p>'+
+ st.pages.map((p,i)=>'<section class="wPage" data-page="'+i+'"><div class="pLine"><b>画面 '+(i+1)+'</b><span class="pSpacer"></span>'+action('clone:'+i,'复制一份')+(st.pages.length>1?action('del:'+i,'移除'):'')+'</div><div class="pFields">'+labelText('页面名称','pageName',p.pageName)+labelText('状态名称','stateName',p.stateName)+labelText('页面编号','pageId',p.pageId)+labelText('状态编号 · 不重复','stateId',p.stateId)+'</div><div class="pFields wAddress"><label>打开方式<select data-w="kind">'+opts([['url','本机网址'],...(st.html.length?[['file','项目内 HTML']]:[])],p.kind)+'</select></label>'+
+ (p.kind==='file'?'<label>页面文件<select data-w="file">'+opts(st.html.map(f=>[f,f]),p.file)+'</select></label>':labelText('测试地址','url',p.url,'placeholder="http://localhost:5173/"'))+'</div>'+
+ '<div class="pFields wSize">'+labelText('宽度 px','width',p.width,'type="number"')+labelText('高度 px','height',p.height,'type="number"')+labelText('向下滚动 px','scrollY',p.scrollY,'type="number"')+'</div><details><summary>长列表与加载条件（可选）</summary>'+'<p class="pMuted">普通页面留空。单层只填局部区域。双层先定外层距离，再用局部距离或目标定位。可填组件编号或唯一 CSS 选择器。</p><div class="pFields">'+
+ labelText('外层区域（双层列表）','outer',p.outer||'','placeholder="普通列表可留空"')+
+ labelText('外层下滚 px','outerTop',p.outerTop||'','type="number" min="0" placeholder="默认 0"')+
+ labelText('局部滚动区域','box',p.box||'','placeholder="留空则滚动整页"')+
+ labelText('列表内下滚 px','top',p.top||'','type="number" min="0" placeholder="与目标二选一"')+
+ labelText('滚到指定组件','target',p.target||'','placeholder="例 afternoon"')+
+ labelText('滚动后等待内容出现','loaded',p.loaded||'','placeholder="例 .loaded"')+
+ labelText('滚动前就绪条件（CSS）','readySelector',p.readySelector,'placeholder="例 .list"')+'</div>'+'</details></section>').join('')+
+ (st.pages.length<8?action('add','＋ 增加画面'):'')
+}
+function selectorOK(s){
+ check(s&&s.length<180&&!/[<>\\{}\x00-\x1f]/.test(s),'请填写有效的组件选择器。')
+ try{document.createDocumentFragment().querySelector(s)}catch{throw Error('选择器无效，请核对 '+s)}
+}
+function buildPages(){
+ check(id(st.id)&&id(st.version),'项目编号与版本请使用英文、数字、点、短横线或下划线。')
+ const ids=new Set()
+ return st.pages.map((p,i)=>{
+  const {pageId,pageName,stateId,stateName}=p,width=+p.width,height=+p.height,scrollY=+p.scrollY
+  check(id(pageId)&&id(stateId)&&!ids.has(stateId)&&[pageName,stateName].every(x=>x.trim()&&x.length<=100),'画面 '+(i+1)+' 需要名称和有效编号，状态编号不能重复。')
+  ids.add(stateId)
+  check(Number.isInteger(width)&&width>=240&&width<=2560&&Number.isInteger(height)&&height>=200&&height<=3200&&width*height<=4500000&&Number.isSafeInteger(scrollY)&&scrollY>=0&&scrollY<=100000,'请核对画面尺寸。宽 240–2560，高 200–3200，最多 450 万像素。滚动值为非负整数，最多 100000。')
+  const e={pageId,pageName,stateId,stateName,width,height,scrollY}
+  if(p.kind==='file'){check(st.html.includes(p.file),'请选择项目里的 HTML。');e.file=p.file}
+  else{
+   let url
+   try{url=new URL(p.url)}catch{}
+   check(url&&url.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(url.hostname)&&!url.username&&!url.password&&!url.search,'画面 '+(i+1)+' 请填不带账号、密钥和查询参数的本机 HTTP 地址。')
+   e.url=url.href
+  }
+  if(p.outer||+p.outerTop||p.box||p.target||p.loaded||+p.top){
+   const top=Number(p.top||0),box=p.box||'',target=p.target||'',loaded=p.loaded||''
+   check(Number.isSafeInteger(top)&&top>=0&&top<=100000&&(!top||box&&!target),'列表内距离应为 0 到 100000，需指定列表，且不能与目标同时填写。')
+   check(!(target&&!box&&scrollY),'定位整页里的目标时，请将页面下滚距离设为 0。')
+   const outer=p.outer||'',outerTop=Number(p.outerTop||0)
+   check(Number.isSafeInteger(outerTop)&&outerTop>=0&&outerTop<=100000&&(!outerTop||outer)&&(!outer||box&&outer!==box),'双层列表需要不同的外层和局部区域。外层距离为 0 到 100000。')
+   for(const part of [box,target,loaded,outer])if(part){
+    check(part.length<=160,'请缩短定位内容。')
+    if(!/^[a-zA-Z0-9_-]+$/.test(part))selectorOK(part)
+   }
+   e.position={top,box,target,loaded,...(outer?{outer,outerTop}:{})}
+  }
+  if(st.watch)e.includeMarked=true
+  if(p.readySelector){selectorOK(p.readySelector);e.readySelector=p.readySelector}
+  return e
+ })
+}
+function rows(){
+ const term=st.filter.trim().toLowerCase()
+ let count=0
+ const html=st.candidates.map((r,i)=>{
+  if(term&&![r.name,r.b.label,r.selector,r.b.file,r.b.property].join(' ').toLowerCase().includes(term))return ''
+  count++
+  const selected=st.selected.has(i)
+  return '<section class="wItem"><label><input type="checkbox" data-choice="'+i+'" '+(selected?'checked':'')+'><span><b>'+esc(r.name)+'　·　'+r.b.label+'</b><small>'+esc(r.b.file)+' 第 '+r.slot.line+' 行　'+esc(r.selector)+'</small></span><strong>'+esc(r.slot.raw)+'</strong></label>'+
+   (selected?'<div class="wAssign">'+st.pages.map((p,j)=>'<label><input type="checkbox" data-scope="'+i+':'+j+'" '+(!r.skip?.has(p)?'checked':'')+'>'+esc(p.stateName)+' '+p.width+'px</label>').join('')+'<details><summary>核对使用范围与定位</summary><p>共享规则可能影响其他页面。组件定位必须在每个勾选画面中唯一。</p><label>组件选择器<input data-selector="'+i+'" value="'+esc(r.selector)+'"></label></details></div>':'')+'</section>'
+ }).join('')
+ return count?html:'<p>没有匹配项。可以换个关键词，或下载接入说明交给开发 AI 检查样式来源。</p>'
+}
+function config(){
+ const entries=buildPages(),bindings=[],slots=new Set(),keys=new Set()
+ check(st.selected.size>0&&st.selected.size<=64,'请勾选 1 至 64 个参数。')
+ for(const n of st.selected){
+  const {b,selector,slot,skip}=st.candidates[n],where=b.file+'/'+slot.pos
+  const states=[]
+  check(!keys.has(b.key)&&!slots.has(where),'同一个标记或源位置只能选一次。')
+  selectorOK(selector)
+  keys.add(b.key);slots.add(where)
+  entries.forEach((e,i)=>{
+   if(skip?.has(st.pages[i]))return
+   e.components??=Object.create(null)
+   check(!e.components[b.component]||e.components[b.component]===selector,'同一个组件在同一画面要使用相同选择器。')
+   check(!Object.entries(e.components).some(([k,v])=>v===selector&&k!==b.component),'两个组件指向同一位置，请核对选择器。')
+   e.components[b.component]=selector
+   states.push(e.stateId)
+  })
+  check(states.length,b.label+' 至少要选一个适用画面。')
+  bindings.push({...b,states})
+ }
+ for(const e of entries){
+  check(e.components,'「'+e.stateName+'」没有关联可调参数。')
+  if(!e.position?.box&&!e.position?.target&&!e.scrollY)e.readySelector||=Object.values(e.components)[0]
+  else e.readySelector||='body'
+ }
+ return {projectId:st.id,version:st.version,syntheticTestData:true,entries,bindings}
+}
+function handoff(){
+ let ready=null
+ if(st.step===3)ready=config()
+ const lines=['请在我指定的可信本机测试副本中接入原型对照台。先核对虚构数据、无生产副作用和唯一组件选择器。不要代我确认写回。','需要开发 AI 核对的内容',...st.pages.map(p=>p.pageName+' / '+p.stateName+' · '+p.width+' × '+p.height+' · 向下 '+p.scrollY+'px'),...Array.from(st.selected,i=>{const r=st.candidates[i];return r.name+' / '+r.b.label+'　'+r.b.file+' 第 '+r.slot.line+' 行'}),...st.notes.slice(0,8),ready?'核对下载的对照台.json，确认组件在目标状态唯一、检查共享规则，补全受影响的相邻组件。':'请核对未识别的样式，为必要的组件增加稳定编号和明确的可调值，生成对照台.json。','请告知开发服务启动方式，先做只读检查和试改。不要覆盖已有清单、提交或部署。']
+ save('接入说明.txt','\uFEFF'+lines.join('\n'))
+}
+function render(){
+ const step=st.step
+ const inner=step===0?'<div class="wIntro"><small>本机设置　/　准备工作</small><h2>把自己的项目接进来</h2><p>选择测试副本，向导会帮你找出可能可以直接调整的圆角、字号和颜色。整个过程不会运行源码或改动原文件。</p><div class="pLine">'+action('folder','选择项目文件夹','pPrimary')+action('demo','用 Vue 示例体验')+'</div></div><p class="pMuted">浏览器可能会询问是否允许读取文件夹。只在本机读取支持的前端文件，跳过依赖、隐藏目录、构建目录和常见私密文件。请选不含敏感信息的测试副本。</p>':
+ step===1?pages():step===2?'<div class="pLine"><input type="search" id="wFilter" placeholder="查组件、参数或文件名" aria-label="筛选参数" value="'+esc(st.filter)+'"><strong id="wCount">已选 '+st.selected.size+' 项</strong></div><p class="pMuted">勾选后可指定适用画面。下面是静态定位结果，接入时还会检查运行值和组件唯一性。最多展示 320 项。</p><div id="wRows">'+rows()+'</div>'+ (st.notes.length?'<details><summary>有未定位的规则 · 查看原因</summary>'+st.notes.slice(0,10).map(n=>'<p>'+esc(n)+'</p>').join('')+'</details>':''):
+ '<div class="wReady"><small>即将下载　/　对照台.json</small><h2>'+st.pages.length+' 个画面，'+st.selected.size+' 项参数</h2><p>清单只登记勾选的源位置。首次运行请检查组件定位和实际影响范围。</p></div>'+
+ '<ol><li>把下载的「对照台.json」放进项目根目录。有旧清单时先备份，避免直接覆盖。</li><li>把「动态项目接入」文件夹也放在根目录。使用网址时，先启动对应开发服务。</li><li>双击「连接我的项目.cmd」，核对定位，再读取运行画面。试改满意后自行确认写回。</li></ol><details><summary>查看生成的配置</summary><pre>'+esc(JSON.stringify(config(),null,2))+'</pre></details><label class="wTrust"><input type="checkbox" id="wTrust">我确认使用可信本机项目和虚构数据，页面无真实业务副作用</label>'
+ dialog.innerHTML='<div class="pHead"><b>原型对照台　/　接入向导</b><span class="pSpacer"></span>'+action('close','关闭')+'</div><div class="wSteps">'+['选择项目','设置画面','挑选参数','生成清单'].map((t,j)=>'<b class="'+(step===j?'wNow':j<step?'wPast':'')+'">'+(j+1)+'　'+t+'</b>').join('')+'</div><div class="wScroll">'+inner+'</div><p id="wTip" role="status"></p><div class="pFoot">'+(step?action('back','上一步')+action('help','下载接入说明'):'')+'<span class="pSpacer"></span>'+(step===3?'<button data-setup="save" class="pPrimary" disabled>下载对照台.json</button>':step?action('next',step===1?'选择参数 →':'核对清单 →','pPrimary'):'')+'</div><input hidden type="file" webkitdirectory multiple id="wFiles">'
+ if(step===2){
+  const line=document.createElement('label');line.className='wTrust'
+  line.innerHTML='<input type="checkbox" id="wWatch">一起检查页面上其他已标记的组件（只读，快照包含它们的文字与样式）'
+  line.firstElementChild.checked=!!st.watch;q('#wRows').before(line)
+ }
+ if(step===3&&makeKit){
+  const note=document.createElement('p');note.className='pMuted'
+  note.textContent='也可以下载完整接入包。解压到空文件夹后，把清单和工具一起放到测试副本根目录。压缩包不会带上你的项目源码。'
+  q('.wReady').append(note)
+  const saveBtn=q('[data-setup=save]')
+  saveBtn.className=''
+  saveBtn.insertAdjacentHTML('afterend','<button data-setup="kit" class="pPrimary" disabled>下载完整接入包</button>')
+ }
+}
+dialog.addEventListener('keydown',e=>e.stopPropagation())
+dialog.addEventListener('click',e=>{
+ const command=e.target.closest('[data-setup]')?.dataset.setup
+ if(!command)return
+ const [cmd,idx]=command.split(':')
+ try{
+  if(cmd==='close'){dialog.close();return}
+  if(cmd==='folder')return q('#wFiles').click()
+  if(cmd==='demo')return discover(new Map(Object.entries(sample.files)),'山丘果集 · 演示副本',true)
+  if(cmd==='reset')return reset()
+  if(cmd==='help')return handoff()
+  if(cmd==='back'){if(st.step===1)return reset();st.step--}
+  if(cmd==='next'){if(st.step===1)buildPages();else config();st.step++}
+  if(cmd==='add'||cmd==='clone'){
+   check(st.pages.length<8,'最多 8 个画面。')
+   const n=st.pages.length+1
+   st.pages.push({...st.pages[+(idx||0)],stateName:'画面 '+n,stateId:'screen-'+n,...(cmd==='add'?{pageName:'页面 '+n,pageId:'page-'+n,url:'',readySelector:'',outer:'',outerTop:'',top:'',box:'',target:'',loaded:'',scrollY:0}:{})})
+  }
+  if(cmd==='del'&&st.pages.length>1)st.pages.splice(+idx,1)
+  if(cmd==='kit'&&makeKit){
+   check(q('#wTrust').checked,'请先确认测试环境。')
+   const mark=epoch
+   return makeKit(config()).then(()=>{if(mark===epoch)tip('已请求下载接入包。请先解压到空文件夹。')}).catch(()=>{if(mark===epoch)tip('打包未完成。请下载清单并使用原工具文件夹。',true)})
+  }
+  if(cmd==='save'){
+   check(q('#wTrust').checked,'请先确认测试环境。')
+   save('对照台.json',JSON.stringify(config(),null,2)+'\n');tip('已请求下载。请核对下载文件名，并按上方步骤放置文件。');return
+  }
+  render()
+  if(cmd==='add'||cmd==='clone')all('.wPage').at(-1)?.scrollIntoView({block:'nearest'})
+ }catch(err){tip(err.message,true)}
+})
+dialog.addEventListener('input',e=>{
+ const n=e.target
+ if(n.dataset.w){
+  const target=n.closest('.wPage')
+  ;(target?st.pages[+target.dataset.page]:st)[n.dataset.w]=n.value.trim()
+  if(n.dataset.w==='kind')render()
+ }
+ if(n.id==='wFilter'){st.filter=n.value;q('#wRows').innerHTML=rows()}
+ if(n.dataset.selector)st.candidates[+n.dataset.selector].selector=n.value.trim()
+})
+dialog.addEventListener('change',e=>{
+ const n=e.target
+ if(n.id==='wFiles')return folder(n.files).catch(err=>tip(err instanceof TypeError?'读取失败，请检查文件是否为 UTF-8 编码。':err.message,true))
+ if(n.id==='wTrust')all('[data-setup=save],[data-setup=kit]').forEach(b=>b.disabled=!n.checked)
+ if(n.id==='wWatch')st.watch=n.checked
+ if(n.dataset.choice){
+  st.selected[n.checked?'add':'delete'](+n.dataset.choice)
+  q('#wCount').textContent='已选 '+st.selected.size+' 项';q('#wRows').innerHTML=rows()
+ }
+ if(n.dataset.scope){const [i,j]=n.dataset.scope.split(':');(st.candidates[i].skip??=new Set())[n.checked?'delete':'add'](st.pages[j])}
+})
+dialog.addEventListener('close',()=>{epoch++;st=null;dialog.replaceChildren()})
+return {open}
+})()
+
+document.getElementById('begin').onclick=projectSetup.open;projectSetup.open()
+</script></html>

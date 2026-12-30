@@ -1,0 +1,71 @@
+{
+  "projectId": "rides",
+  "version": "demo-1",
+  "entries": [
+    {
+      "file": "index.html",
+      "pageId": "rides",
+      "pageName": "在途班次",
+      "stateId": "narrow",
+      "stateName": "手机列表",
+      "width": 390,
+      "height": 630,
+      "readySelector": "#rides",
+      "position": {
+        "box": "rides",
+        "target": "afternoon",
+        "loaded": "[data-loaded=\"yes\"]"
+      },
+      "components": {
+        "pick": "[data-ui-id=\"pick\"]"
+      },
+      "includeMarked": true
+    },
+    {
+      "file": "index.html",
+      "pageId": "rides",
+      "pageName": "在途班次",
+      "stateId": "wide",
+      "stateName": "平板列表",
+      "width": 768,
+      "height": 630,
+      "readySelector": "#rides",
+      "position": {
+        "box": "rides",
+        "target": "afternoon",
+        "loaded": "[data-loaded=\"yes\"]"
+      },
+      "components": {
+        "pick": "[data-ui-id=\"pick\"]"
+      },
+      "includeMarked": true
+    }
+  ],
+  "bindings": [
+    {
+      "key": "radius",
+      "component": "pick",
+      "property": "border-radius",
+      "rule": ".pick",
+      "file": "style.css",
+      "label": "圆角",
+      "states": [
+        "narrow",
+        "wide"
+      ]
+    },
+    {
+      "key": "spacing",
+      "component": "pick",
+      "property": "letter-spacing",
+      "rule": "[data-ui-id=\"pick\"]",
+      "file": "style.css",
+      "label": "字间距",
+      "states": [
+        "narrow",
+        "wide"
+      ]
+    }
+  ],
+  "syntheticTestData": true
+}

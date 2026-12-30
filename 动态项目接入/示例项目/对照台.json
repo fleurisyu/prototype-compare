@@ -1,0 +1,89 @@
+{
+  "projectId": "orchard",
+  "version": "dev-1",
+  "syntheticTestData": true,
+  "entries": [
+    {
+      "pageId": "fruit",
+      "pageName": "山丘果集",
+      "stateId": "choose",
+      "stateName": "预约前",
+      "width": 390,
+      "height": 660,
+      "file": "index.html"
+    },
+    {
+      "pageId": "fruit",
+      "pageName": "山丘果集",
+      "stateId": "booked",
+      "stateName": "已预约",
+      "width": 390,
+      "height": 660,
+      "file": "index.html"
+    },
+    {
+      "pageId": "fruit",
+      "pageName": "山丘果集",
+      "stateId": "choose-lower",
+      "stateName": "预约前 · 小屏下段",
+      "width": 360,
+      "height": 440,
+      "file": "index.html",
+      "scrollY": 210
+    },
+    {
+      "pageId": "fruit",
+      "pageName": "山丘果集",
+      "stateId": "booked-lower",
+      "stateName": "已预约 · 小屏下段",
+      "width": 360,
+      "height": 440,
+      "file": "index.html",
+      "scrollY": 210
+    }
+  ],
+  "bindings": [
+    {
+      "key": "radius",
+      "label": "圆角",
+      "component": "reserve",
+      "property": "border-radius",
+      "file": "src/event.css",
+      "rule": ".reserve",
+      "states": [
+        "choose",
+        "booked",
+        "choose-lower",
+        "booked-lower"
+      ]
+    },
+    {
+      "key": "size",
+      "label": "字号",
+      "component": "reserve",
+      "property": "font-size",
+      "file": "src/event.css",
+      "rule": ".reserve",
+      "states": [
+        "choose",
+        "booked",
+        "choose-lower",
+        "booked-lower"
+      ]
+    },
+    {
+      "key": "tint",
+      "label": "背景色",
+      "component": "reserve",
+      "property": "background-color",
+      "file": "src/event.css",
+      "rule": ".reserve",
+      "states": [
+        "choose",
+        "booked",
+        "choose-lower",
+        "booked-lower"
+      ]
+    }
+  ]
+}

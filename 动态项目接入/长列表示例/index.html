@@ -1,0 +1,28 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>在途 · 周末班次</title>
+<link rel="stylesheet" href="style.css">
+<header><strong>在途</strong><span>周末班车　 /　 06</span></header>
+<main><p class="eyebrow">周六　·　晴转多云</p><h1>选一趟去山里的车</h1>
+<div class="legend"><b>湖滨站　→　南山口</b><span>共 18 班</span></div>
+<section id="rides" aria-label="班次"></section>
+<footer>选中班次后，可在下一步查看集合地点。</footer></main>
+<script>
+const list=document.getElementById('rides')
+let end=0,busy=false
+function fill(){
+ for(let n=end;n<end+6;n++){
+  const el=document.createElement('article'),current=n===13
+  if(current)el.id='afternoon'
+  el.innerHTML='<div><b>'+String(7+Math.floor(n/2)).padStart(2,'0')+':'+(n%2?'30':'00')+'</b><small>'+ (current?'推荐班次':'约 50 分钟')+'</small></div><span>¥ '+(n<9?28:36)+'</span><button class="pick"'+(current?' data-ui-id="pick" data-ui-name="下午班次"':n===14?' data-ui-id="next" data-ui-name="下一班"':'')+'>选这班</button>'
+  list.append(el)
+ }
+ end+=6
+ list.setAttribute('aria-busy','false')
+ if(end===18)list.dataset.loaded='yes'
+ busy=false
+}
+list.onscroll=()=>{
+ if(busy||end>=18||list.scrollTop+list.clientHeight<list.scrollHeight-70)return
+ busy=true;list.setAttribute('aria-busy','true');setTimeout(fill,220)
+}
+fill()
+</script></html>

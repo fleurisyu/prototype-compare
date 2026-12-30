@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>林间公园 · 开发版B · 本机练习</title>
+<style>
+*{box-sizing:border-box}body{min-height:100dvh;display:grid;place-items:center;margin:0;background:#e5eee8}button{cursor:pointer;padding:0;border:0;border-radius:14px;overflow:hidden;box-shadow:0 10px 44px #163e3020}canvas{width:min(100vw,61.76dvh,540px);display:block}button:focus-visible{outline:4px solid teal}
+</style></head><body>
+<button id="next" aria-label="进入下个练习画面"><canvas width="420" height="680" id="park"></canvas></button>
+<script>
+function samplePage(canvas,n,dev=false,transition=false){
+ canvas.width=420;canvas.height=680
+ const g=canvas.getContext('2d')
+ const block=(x,y,w,h,r,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+ const word=(s,x,y,size,c='#1a3e36',weight=550)=>{g.font=weight+' '+size+'px system-ui';g.fillStyle=c;g.fillText(s,x,y)}
+ const gray='#667873',teal='#126152'
+ const bg=['#f5f6ef','#eef4f6','#faf5ef'][n]
+ block(0,0,420,680,0,bg)
+ if(transition){block(0,0,420,680,0,'#d7ede7');return}
+ word('林间公园',24,46,19)
+ word('周末活动',316,45,15,gray)
+ word(['探索路线','活动详情','我的报名'][n],24,113,32)
+ if(n===0){
+  for(let i=0;i<3;i++){
+   const y=146+145*i
+   block(23,y,374,125,18,'#fff');block(37,y+12,99,101,14,['#cee3b7','#a6cdd4','#f1d6b1'][i])
+   word(['◔','◑','◒'][i],61,y+72,49,teal)
+   word(['松林徒步','湖畔观鸟','日落骑行'][i],155,y+54,21)
+   word(['3.5 公里','1.2 公里','8 公里'][i],156,y+85,15,gray)
+  }
+ }else if(n===1){
+  block(23,146,374,202,18,'#b7d1d4')
+  block(134,176,124,124,62,'#fae6ba')
+  block(23,281,374,67,17,'#579d9d')
+  word('湖畔观鸟',25,406,25)
+  word('周日  08:30 – 10:30',25,454,19,gray)
+  word('南门集合，提供望远镜',25,502,18,gray)
+ }else{
+  block(23,146,374,370,22,'#ffe6c2');block(169,190,82,82,41,teal)
+  word('✓',193,244,38,'#fff');word('已报名',170,323,26)
+  word('湖畔观鸟   ·   1 人',137,378,18,gray)
+  word('周日  08:30   南门',137,418,18,gray)
+ }
+ const h=dev&&n===2?64:54
+ block(23,585,374,h,dev&&n===0?5:27,dev&&n===1?'#9c523d':teal)
+ word(['查看活动','确认报名','查看行程'][n],173,619,18,'#fff')
+}
+
+let index=0
+function drawPage(){
+ document.getElementById('next').setAttribute('aria-label',['查看活动','确认模拟报名','回到路线'][index])
+ samplePage(document.getElementById('park'),index,true)
+}
+document.getElementById('next').onclick=()=>{index=(index+1)%3;drawPage()}
+drawPage()
+</script></body></html>

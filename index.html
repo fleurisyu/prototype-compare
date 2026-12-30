@@ -1,0 +1,198 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>原型对照台 · 选择任务</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f8f5;color:#172f2b;font:15px/1.65 "Microsoft YaHei",system-ui}
+main{max-width:1130px;margin:0 auto;padding:24px 32px 60px}
+nav,header,footer,.actions,.item,.title{display:flex;align-items:center;gap:14px}
+nav,footer,.title{justify-content:space-between}
+nav b{display:flex;align-items:center;gap:10px;font-size:18px}nav b:before{content:"";background:linear-gradient(90deg,#00765f 48%,white 48% 53%,#51c6a1 53%);width:26px;height:23px;border-radius:5px}
+a,button{color:#006850;text-decoration:none;cursor:pointer;font:inherit}a:hover{text-decoration:underline}a:focus-visible,button:focus-visible{outline:3px solid #96c974;outline-offset:3px}
+header{margin:27px 0;background:#103c35;color:white;border-radius:18px;overflow:hidden;gap:0}
+header section{padding:32px 12px 32px 36px;flex:1}header img{display:block;width:46%;object-fit:cover;align-self:stretch}
+header small{color:#9ae4c5}h1{font-size:clamp(26px,3vw,36px);line-height:1.4;margin:5px 0 10px}h2{font-size:20px;margin:0}h3{margin:0;font-size:16px}
+p{margin:4px 0;color:#526660;font-size:14px}header p{color:#dfefea;font-size:15px;max-width:420px}
+.actions{margin-top:22px;flex-wrap:wrap}header a{color:white}
+.go,button,.test{border-radius:8px;border:1px solid #bed6cd;display:inline-block;padding:9px 15px;text-align:center;background:white;white-space:nowrap}
+.go{background:#b6f1d3;color:#0d4235;font-weight:600;border:0}
+.item{gap:22px;padding:19px 6px;border-bottom:1px solid #dce5e0}
+.item div{flex:1}small{color:#56746b}
+.item i{font:600 14px monospace;color:#497d6c;align-self:flex-start;padding-top:4px}
+.title{margin:22px 0 7px}.item label{font-size:13px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+input{width:17px;height:17px;accent-color:#00765e}textarea{width:100%;background:white;border-radius:10px;padding:12px;font:inherit;resize:vertical;border:1px solid #c4d6ce;margin:8px 0}
+footer button{background:#006852;color:white;border:0}details{margin:18px 0}summary{cursor:pointer}
+@media(max-width:740px){main{padding:16px}header{display:block}header section{padding:22px}header img{width:100%;max-height:240px;object-fit:contain;background:#112b2b}.item{display:grid;grid-template-columns:1fr auto;gap:8px}.item div{grid-column:span 2}.item i{display:none}.item label{order:4}footer{flex-wrap:wrap}.test{justify-self:start;padding:6px 12px}nav{font-size:13px}}
+.scene{width:45%;display:flex;justify-content:center;align-items:center;align-self:stretch;padding:24px 115px 24px 0;background:radial-gradient(#96dfc832 1px,transparent 1.3px) 0 0/17px 17px,linear-gradient(90deg,#103c35,#184c45)}
+.sheet{width:168px;position:relative;box-shadow:0 12px 32px #03181063;border-radius:9px}
+.sheet img{width:100%;max-height:none;border-radius:inherit}
+.sheet span{position:absolute;left:5.7%;border:1px solid #12a98e;outline:1px solid white}
+.sheet span:before{position:absolute;content:"";width:5px;height:5px;right:-3px;top:calc(50% - 3px);background:#118972;border:1px solid white}
+.sheet span:after{position:absolute;content:"";left:calc(100% + 3px);top:50%;height:1px;width:var(--line);background:#67ccb1}
+.sheet b{position:absolute;left:calc(100% + 3px + var(--line));top:50%;transform:translateY(-50%);white-space:nowrap;background:#c0f2df;color:#124d41;border-radius:5px;font-size:12px;font-weight:500;line-height:26px;padding:0 9px}
+.sheet .word{width:39%;top:55.8%;height:6%;--line:116px}
+.sheet .control{width:88.5%;top:85.85%;height:8.3%;--line:33px}
+@media(max-width:900px){.sheet .word{--line:96px}.sheet .control{--line:13px}}
+@media(max-width:740px){.scene{width:100%;padding:10px 93px 20px 0}.sheet{width:143px}.sheet .word{--line:84px}}
+.sheet .word{left:10.4%;width:79.2%;top:68.3%;height:9.8%;--line:33px}
+.sheet .control{left:10.25%;top:81.51%;width:79.5%;height:9.39%;--line:33px}
+@media(max-width:900px){.sheet .word,.sheet .control{--line:17px}}
+body{background:#f6f8f6;font-size:16px}main{max-width:1120px;padding:24px 36px 60px}
+nav b{font-size:19px}.enter{font-weight:600;font-size:15px;padding:6px 0}
+header{margin:22px 0 36px;background:#103d35;border-radius:19px}header section{padding:42px 0 42px 42px;flex:1;min-width:0}
+header h1{margin:0 0 21px;font-size:clamp(30px,3.1vw,39px);line-height:1.24;text-wrap:balance}
+header .scene{width:37%;padding:30px 80px 30px 0;background:radial-gradient(#93d2bc38 1px,transparent 1.1px) 0 0/18px 18px;align-self:stretch}
+.sheet{width:160px}.sheet .control{--line:20px}.sheet b{font-size:13px;line-height:28px}
+.pick,#topics,.library{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.pick button,#topics button{line-height:1.45;padding:9px 13px;font-size:15px;font-weight:500}
+.pick button{color:#d8eee6;border:1px solid #60867c;background:transparent}
+.pick button[aria-pressed=true]{background:#f6fff9;color:#0a4034;border-color:#f6fff9}
+.pick button:hover{border-color:white;text-decoration:none}header p{max-width:none;font-size:16px;color:#e3f3ed;margin:17px 0 25px}
+header .actions{gap:22px}.go{font-size:16px;padding:12px 20px;background:#a9f1be}.go:hover{background:#c7f8d9;text-decoration:none}
+#topics button{color:#39554d;border-color:transparent;background:transparent}#topics button:hover{background:#edf4ee;text-decoration:none}
+#topics button[aria-pressed=true]{background:#dceee5;color:#07513f;font-weight:650}
+.library{justify-content:space-between;border-bottom:1px solid #d3dfd9;padding:8px 0 16px;gap:12px}#find{width:172px;height:40px;min-height:40px;font:inherit;padding:0 12px;border:1px solid #c7d6ce;border-radius:8px;color:inherit;background:white}
+.title{margin-top:26px}h2{font-size:21px}small,.item label{font-size:14px;color:#46635a}
+.item{padding:15px 6px;gap:18px;min-height:72px}.item i{font:500 14px system-ui;align-self:center;padding:0;color:#51685f}
+.item[hidden]{display:none}.item>div{min-width:0}.item details{margin:0}.item summary{display:flex;gap:12px;align-items:center;list-style:none}
+.item summary::after{content:"";width:6px;height:6px;transform:rotate(45deg) translateY(-2px);border-right:1.5px solid #547067;border-bottom:1.5px solid #547067}
+.item details[open] summary::after{transform:rotate(225deg) translateY(-2px)}.item h3{font-size:16px;font-weight:590}.item details p{margin:7px 0 1px;max-width:580px;font-size:15px}
+.item label{padding:6px;min-height:38px;cursor:pointer}.item .test{min-width:155px;line-height:1.5;font-weight:580;background:none;border:none;text-align:right;font-size:15px}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #138674;outline-offset:3px}header :focus-visible{outline-color:#a8ffd7}
+@media(max-width:940px){header section{padding:28px 16px 28px 26px}header .scene{padding-right:50px;width:32%}.sheet{width:137px}.sheet .control{--line:4px}.sheet b{font-size:12px}.library #find{flex:1;min-width:135px}}
+@media(max-width:740px){main{padding:18px 16px 42px}header .scene{display:none}header section{padding:24px 20px}.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pick button{padding:10px 4px;font-size:14px}header .actions{gap:16px}.go{padding:11px 13px}header p,#try,.go{font-size:15px}header{margin:18px 0 26px}.library #find{width:100%;flex:auto}#topics{gap:3px}#topics button{padding:8px;font-size:14px}.item{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:11px 0}.item>div{grid-column:1/-1}.item i{display:none}.item label{grid-column:1;grid-row:2;padding-left:0;justify-self:start}.item .test{grid-column:2;grid-row:2;padding:7px 0;min-width:0}.item summary{min-height:38px}.item details p{margin-bottom:8px}footer{gap:8px;flex-wrap:wrap}}
+#otherPaths{margin-top:16px;gap:10px 22px;font-size:14px}#otherPaths a{color:#bbdece}header .sheet .control{--line:12px}.item .test{color:#076346}header .sheet img{width:100%}#topics button{cursor:pointer}@media(max-width:940px){header .sheet .control{--line:3px}.scene .sheet{margin-right:18px}}@media(max-width:740px){.pick button{white-space:normal}.item .test{grid-row:2}header .sheet{display:none}.title small{white-space:nowrap}}#otherPaths .perPage{font-weight:600;color:#e0f9e8;text-decoration:underline;text-underline-offset:5px}#otherPaths{gap:9px 18px}.item:nth-child(25),.item:nth-child(26){order:-1}.item:nth-child(25) i,.item:nth-child(26) i{color:#087651}#list{display:flex;flex-direction:column}#list>.item[hidden]{display:none}
+.item:nth-child(27){order:-2}.item:nth-child(27) i{color:#087651}#otherPaths{gap:9px 14px}[hidden]{display:none!important}
+#startTip{margin-top:20px;padding:13px 18px;background:#e4f3e9;color:#113f36;display:flex;align-items:center;gap:16px;border-radius:12px}
+#startTip span{flex:1;color:#376052}#startTip a{background:#006752;color:white;border-radius:7px;padding:7px 15px;font-weight:600}
+#startTip button{border:0;background:transparent;padding:7px;color:#345c54}
+#startTip:not([hidden])+header{margin-top:15px}
+#libraryDrawer{margin:26px 0 0;border-block:1px solid #cee0d8}
+#libraryDrawer>summary{list-style:none;display:flex;align-items:center;gap:15px;font-size:18px;font-weight:600;padding:18px 0}
+#libraryDrawer>summary::after{content:'＋';margin-left:auto;color:#006752}
+#libraryDrawer[open]>summary::after{content:'−'}
+#count{font-size:14px;font-weight:400}
+#libraryDrawer:not([open]) #count{display:none}
+#libraryDrawer .library{margin-top:0}
+#libraryDrawer[open]{padding-bottom:18px}
+#libraryDrawer+details>summary{font-size:16px;color:#36594e}
+#otherPaths a.perPage{background:transparent;border:0;padding:4px 0;font-weight:500;color:#d7f5ea}
+#otherPaths a{font-size:15px}#otherPaths{column-gap:20px}
+@media(max-width:720px){#startTip span{display:none}#startTip{font-size:14px;gap:6px;padding:10px}#startTip b{flex:1}#startTip a{padding:7px 10px}#otherPaths{column-gap:14px}}
+@media(max-width:385px){nav{gap:4px}nav b{font-size:16px}nav a{font-size:14px}header section{padding:18px}#startTip b{font-size:13px}}
+.assess{display:inline-block;font-weight:600;padding:6px 0}</style></head><body><main>
+<nav><b>原型对照台</b><a class="enter" target="_blank" rel="noopener" href="workbench.html#workbench">打开工作台 ↗</a></nav>
+<div id="startTip" hidden><b>第一次用？</b><span>看差异　→　决定改还是留　→　预览导出</span><a target="_blank" rel="noopener" id="startWalk" href="workbench.html#walk">跟着示例做</a><button id="dismissTip">跳过</button></div>
+<header>
+<section><h1>想先做什么？</h1>
+<div class="pick" role="group" aria-label="选择任务">
+<button aria-pressed="true" data-id="0">对比页面</button><button aria-pressed="false" data-id="1">修改网页</button><button aria-pressed="false" data-id="2">还原设计稿</button><button aria-pressed="false" data-id="3">检查新版</button></div>
+<div id="route" aria-live="polite"><p id="goal">放入参考稿和实现稿，选择哪些要改。</p>
+<div class="actions"><a class="go" id="direct" target="_blank" rel="noopener" href="workbench.html#newpair">对比截图 ↗</a><a id="try" target="_blank" rel="noopener" href="workbench.html#walk">新手引导 →</a></div><div id="otherPaths" class="actions"></div></div>
+</section>
+<div class="scene"><div class="sheet"><img src="examples/booking.svg" alt="山丘果集预约页"><span class="control"><b id="mark">对比按钮</b></span></div></div></header>
+<details id="libraryDrawer"><summary>示例与练习<small id="count" role="status"></small></summary>
+<div class="library"><div id="topics" role="group" aria-label="按任务筛选"></div><input type="search" id="find" placeholder="搜索功能" aria-label="搜索功能"></div>
+<section id="list"></section><p hidden id="noMatch">没找到匹配项。<button id="showAll">显示全部</button></p>
+
+</details>
+<details><summary>操作指南与样例文件</summary>
+<p><a href="docs/start.md">快速入门</a>　<a href="workbench.html#walk" target="_blank" rel="noopener">新手引导</a>　<a href="docs/dynamic.md">动态网页指南</a>　<a href="docs/delivery.md">统一交付格式</a></p>
+<p><a href="examples/prototype.html" target="_blank" rel="noopener">原型 A</a>　<a href="examples/implementation.html" target="_blank" rel="noopener">开发版 B</a>　<a href="examples/prototype.webm" download>录屏 A</a>　<a href="examples/implementation.webm" download>录屏 B</a></p>
+<p>请只导入可分享的测试材料，导出前检查截图和评语。</p></details>
+<a class="assess" target="_blank" rel="noopener" href="evaluation.html">打开验收清单 ↗</a><details class="notes"><summary>记录体验反馈</summary>
+<textarea id="note" rows="4" placeholder="在哪一步停住了？当时以为会发生什么？哪些地方希望照旧？"></textarea>
+<footer><small>刷新前请下载记录。</small><button id="save">下载体验记录</button></footer></details>
+</main><script>
+const rows=[
+ ['动效对比','切换「按时间」和「按进度」，标记一对关键帧，看看报告能否表达你想改的手感。','film','试翻页'],
+ ['设计图转原型','选中行程按钮，试试「重建按钮」。换一句文案，再点「试点交互」看跳转。','layers','改行程卡'],
+ ['图片评审','保留「加入行程」按钮的配色，只改位置和大小。导出简短指令，再试一次配色误改版。','','看两张图'],
+ ['HTML 对比','核对两版的页面状态和组件配对。看哪些差异能读出具体数值，哪些仍需要体验。','html','看两份页面'],
+ ['自动复查与误改检测','查看修复后的版本，检查原先决定保留的属性有没有一起被改掉。','audit','复查新版'],
+ ['项目验收','在两页四个状态中，找出哪一项还缺材料，哪一项需要人判断。','project','看项目总览'],
+ ['设计稿拆解与 SVG','把收藏按钮圆角改为 27，只同步圆角到「已收藏」。检查那边的文字、配色和返回是否保留。','svg','拆海岸展览'],
+ ['移动截图里的组件','工作坊按钮已经下移。试试「估算渐变」，看看原位置的色块和移动后按钮的四角是否干净。','repair','试试补底'],
+ ['复杂组件与嵌套','试着移动整张预约卡片，再进入「价格与规格」单独移动一小组。检查按钮和点击去向有没有改变。','groups','移动预约卡片'],
+ ['多画板管理','将两张手机稿和一张桌面稿导入。试试切换页面、保存整个项目，再重新打开。','boards','整理三张画板'],
+ ['从设计到网页组件','点右侧「预约按钮」，核对两侧位置。切换到已预约状态，点「编辑这一项」回到对应组件。','rebuild','并排看重建稿'],
+ ['把重建稿交给人评审','点一下任一侧的预约按钮，选「要改」并备注。换到已预约状态，选择「保留」。下载意见，在这份评审页里重新导入。','feedback','试写评审意见'],
+ ['单页 · 不用准备原型','在「纸上花园」选择第一个按钮，保持共享选项未勾选，把圆角改成 19。点「对照修改前」，核对第二个按钮没有变。','single','试改单页'],
+ ['对照 · 查看改了哪一行','点预约按钮的圆角，填入参考值，展开「查看对应代码」。应用预览，确认只改了圆角，然后下载新包。','tune','试改圆角'],
+ ['动态项目 · 写回与还原','完整解压后，打开「动态项目接入」文件夹中的「运行示例.cmd」。先把预约按钮圆角从 6 改到 26，核对两种尺寸与状态。写回后再还原。','live','接入指南'],
+ ['多尺寸 · 批量复查新版','点「试用新版 C」，对照原型、原实现和新版，确认四组画面对应。进入单页复核圆角。','screens','查看四组画面'],
+ ['重建 · 多尺寸预览','切换 360 和 1280 两种宽度，检查手机和桌面布局。下载展示 HTML，单独打开再拖动窗口。','adaptive','看多尺寸预览'],
+ ['首次接入向导','用 Vue 示例体验，核对两个画面和三个参数。到「核对清单」即可，无需运行自己的项目。','setup','试用向导'],
+ ['页面检查','核对标题、集合信息和预约按钮。检查修复版，再回到原版试试四种宽度。','health','检查页面'],
+ ['长列表 · 找出小按钮','检查 13:30 的推荐班次。切换手机和平板，再筛选「点击区域偏小」，下载报告。','list','检查长列表'],
+ ['自适应 · 边距和换行','把预约按钮左右边距各改为 18，拖动宽度，再保存规则并尝试读回。','fluid','调按钮边距'],
+ ['汇总多人意见','点「只看分歧」。决定预约按钮要改、保留还是待确认，应用后展开原始意见，再下载汇总。','merge','汇总意见'],
+ ['验收清单','添加表单、搜索、导航等检查项，记录结果。保存后沿用到下一版，重新确认。','plan','列检查项'],
+ ['动效试演','用两张图试试弹窗、切换和返回。比较两种方案后另存一份。','trial','试演筛选面板'],
+ ['逐页对照','把多屏 HTML 和一组网页对齐，核对缩略图后开始对照。','page-demo','试用三页示例'],
+ ['截图裁切','拖框去掉浏览器边栏，选常用尺寸。第二张可沿用上一框。','crop-demo','试裁两张图'],
+ ['动态网页逐页对照','共享标签页或导入录屏，自动挑出停稳的画面。示例会模拟操作，无需授权。','dynamic-demo','试用自动采集']
+]
+const get=id=>document.getElementById(id)
+get('list').innerHTML=rows.map(([name,goal,hash,cta],i)=>'<article class="item"><i>'+String(i+1).padStart(2,'0')+'</i><div><details><summary><h3>'+name+'</h3></summary><p>'+goal+'</p></details></div><label><input type="checkbox" aria-label="'+name+' 已看">已看</label><a target="_blank" rel="noopener" class="test" href="'+(hash==='merge'?'examples/feedback.html#merge':hash==='feedback'?'examples/feedback.html':'workbench.html'+(hash?'#'+hash:''))+'">'+cta+' ↗</a></article>').join('')
+const checks=Array.from(document.querySelectorAll('#list input'))
+const routes=[
+ ['放入参考稿和实现稿，选择哪些要改。','对比截图','newpair','walk','对比按钮'],
+ ['在网页上点选控件，试改圆角、字号或颜色。','选择网页','edit-files','single','调圆角'],
+ ['导入截图或 SVG，把选中的区域变成可编辑组件。','导入设计稿','design','layers','编辑文字'],
+ ['检查页面或快照，定位文字截断、遮挡和小按钮。','选择页面','inspect','list','检查按钮']
+]
+const topics=['推荐','对比','改网页','做原型','验收','新增','全部']
+const parts=[[3,25,26,27],[1,3,4,5,14,24,25,26,27],[13,14,15,18,19],[2,7,8,9,10,11,17,21,24],[5,6,12,16,19,20,22,23,25,27],[25,26,27],rows.map((_,j)=>j+1)]
+const cards=Array.from(document.querySelectorAll('#list article'))
+const app='workbench.html#'
+let tab=0
+function filter(idx){
+ tab=idx
+ const query=get('find').value.trim().toLowerCase()
+ const wanted=query?parts.at(-1).filter(i=>rows[i-1].join('').toLowerCase().includes(query)):parts[idx]
+ cards.forEach((n,i)=>{n.hidden=!wanted.includes(i+1)})
+ get('noMatch').hidden=!!wanted.length
+ let n=0
+ for(const card of [...cards.slice(26),...cards.slice(24,26),...cards.slice(0,24)])if(!card.hidden)card.querySelector('i').textContent=String(++n).padStart(2,'0')
+ Array.from(get('topics').children).forEach((n,i)=>n.setAttribute('aria-pressed',String(!query&&i===tab)))
+}
+topics.forEach((word,i)=>{let b=document.createElement('button');b.textContent=word;b.onclick=()=>{get('find').value='';filter(i)};get('topics').append(b)})
+get('find').oninput=()=>filter(tab)
+get('showAll').onclick=()=>{get('find').value='';filter(6)}
+function paths(i){
+ const links=[[['逐页对照','pages'],['动态网页','dynamic'],['单页 HTML / SVG','source'],['动效对比','movies']],[['动态项目接入','live'],['首次接入向导','setup']],[['动效试演','trial']],[['项目验收','accept'],['验收清单','plan']]]
+ get('otherPaths').replaceChildren(...links[i].map(([name,hash])=>{const a=document.createElement('a');a.href=app+hash;a.textContent=name+' ↗';a.target='_blank';a.rel='noopener';if(hash==='pages'||hash==='dynamic')a.className='perPage';return a}))
+}
+get('libraryDrawer').append(document.querySelector('details.notes'))
+const startTip=get('startTip')
+const homeKey='compare.homeGuide.v1'
+function dismissed(){try{return localStorage.getItem(homeKey)==='done'}catch{return false}}
+function hideTip(){
+ startTip.hidden=true;get('try').hidden=false
+ try{localStorage.setItem(homeKey,'done')}catch{}
+}
+get('dismissTip').onclick=hideTip
+get('startWalk').onclick=hideTip
+get('libraryDrawer').open=['#all','#now'].includes(location.hash)
+startTip.hidden=dismissed()||get('libraryDrawer').open
+get('try').hidden=!startTip.hidden
+paths(0)
+for(const b of document.querySelectorAll('.pick button'))b.onclick=()=>{
+ document.querySelectorAll('.pick button').forEach(n=>n.setAttribute('aria-pressed',String(n===b)))
+ const k=+b.dataset.id,[text,cta,url,ex,mark]=routes[k]
+ get('goal').textContent=text;get('direct').textContent=cta+' ↗';get('direct').href=app+url;get('try').href=app+ex;get('try').textContent=k?'试用示例 →':'新手引导 →';get('try').hidden=!k&&!get('startTip').hidden;get('mark').textContent=mark
+ get('find').value='';paths(k);filter(k+1)
+}
+get('count').textContent='已看 0 / '+rows.length
+filter(location.hash==='#all'?6:location.hash==='#now'?5:0)
+
+let dirty=false
+document.oninput=e=>{if(e.target===get('find'))return;dirty=true;get('count').textContent='已看 '+checks.filter(el=>el.checked).length+' / '+checks.length}
+get('save').onclick=()=>{
+ const text='原型对照台 · 体验记录\n\n'+rows.map(([name],i)=>(checks[i].checked?'已看　':'未看　')+name).join('\n')+'\n\n体验反馈\n'+get('note').value
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',text],{type:'text/plain'}));a.download='原型对照台-体验记录.txt';a.click();dirty=false;setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}})
+</script></body></html>

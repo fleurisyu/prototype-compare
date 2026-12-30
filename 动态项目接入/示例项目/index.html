@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>山丘果集 · 本地演示</title><link rel="stylesheet" href="src/event.css"></head><body>
+<div id="app"></div>
+<script>
+const app=document.querySelector('#app')
+function render(){
+ const booked=location.hash.startsWith('#booked')
+ app.innerHTML="<main>\n<img class=\"art\" src=\"./art.svg\" alt=\"\" />\n<div class=\"brand\">山丘果集</div><div class=\"batch\">BASKET　/　03</div>\n<div class=\"eyebrow\">周日限定 · 产地直达</div>\n<h1 data-ui-id=\"title\" data-ui-name=\"活动标题\">初冬蜜橘小箱</h1>\n<div class=\"copy\">薄皮多汁，来自山坡上的小果园。</div>\n<section><b>¥ 39</b><small>每箱 2.5 kg</small><span>周日 10:00 自取</span>\n<button class=\"reserve\" data-ui-id=\"reserve\" data-ui-name=\"预约按钮\" type=\"button\">预约这一箱</button></section></main>"
+ const button=app.querySelector('button')
+ button.textContent=booked?'取消预约':'预约这一箱'
+ app.querySelector('.copy').textContent=booked?'已经为你留好一箱，周日见。':'薄皮多汁，来自山坡上的小果园。'
+ button.onclick=()=>location.hash=booked?'choose':'booked'
+ app.dataset.uiState=(booked?'booked':'choose')+(location.hash.endsWith('-lower')?'-lower':'')
+}
+window.onhashchange=render;render()
+</script></body></html>

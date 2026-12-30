@@ -1,0 +1,62 @@
+{
+  "projectId": "orchard-react",
+  "version": "dev-1",
+  "syntheticTestData": true,
+  "entries": [
+    {
+      "pageId": "fruit",
+      "pageName": "山丘果集",
+      "stateId": "choose",
+      "stateName": "预约前",
+      "width": 390,
+      "height": 660,
+      "url": "http://127.0.0.1:49271/#choose"
+    },
+    {
+      "pageId": "fruit",
+      "pageName": "山丘果集",
+      "stateId": "booked",
+      "stateName": "已预约",
+      "width": 390,
+      "height": 660,
+      "url": "http://127.0.0.1:49271/#booked"
+    }
+  ],
+  "bindings": [
+    {
+      "key": "radius",
+      "label": "圆角",
+      "component": "reserve",
+      "property": "border-radius",
+      "file": "src/App.jsx",
+      "states": [
+        "choose",
+        "booked"
+      ]
+    },
+    {
+      "key": "size",
+      "label": "字号",
+      "component": "reserve",
+      "property": "font-size",
+      "file": "src/App.css",
+      "rule": ".reserve",
+      "states": [
+        "choose",
+        "booked"
+      ]
+    },
+    {
+      "key": "tint",
+      "label": "背景色",
+      "component": "reserve",
+      "property": "background-color",
+      "file": "src/App.css",
+      "rule": ".reserve",
+      "states": [
+        "choose",
+        "booked"
+      ]
+    }
+  ]
+}

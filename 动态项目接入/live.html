@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>动态项目 · 原型对照台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f8f7;color:#173b32;font:14px/1.55 "Microsoft YaHei",system-ui,sans-serif}
+header,.row,nav,.end,.tools,.param,.options{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{padding:14px 3%;background:white;border-bottom:1px solid #dce6e1}header b{font-size:18px;display:flex;align-items:center;gap:9px}
+header b:before{content:"";width:25px;height:23px;border-radius:5px;background:linear-gradient(90deg,#00745c 0 44%,white 44% 54%,#51c7a0 54%)}
+header span{color:#41645a;padding-left:13px;border-left:1px solid #c7d6d0;font-weight:600}
+header small{margin-left:auto}small,.muted{color:#526e66;font-size:13px}
+main{width:min(94%,1450px);margin:0 auto}button,input,select{padding:8px 12px;color:inherit;border:1px solid #cbdad4;border-radius:7px;background:white;font:inherit}
+button,select{cursor:pointer}button:hover{background:#eaf4f0}button:disabled{opacity:.5;cursor:default}button.primary{background:#00745c;border-color:#00745c;color:white;font-weight:600}
+button.primary:hover{background:#055d4c}button[aria-pressed=true]{background:#ddf3eb;color:#006049;border-color:#5db8a3;font-weight:600}
+#intro{max-width:715px;background:white;margin:9vh auto 0;padding:36px 40px;border-radius:16px;border:1px solid #d9e6e0}
+h1{font-size:28px;line-height:1.4;margin:.45em 0}h2{margin:0;font-size:18px}h3{margin:0 0 6px;font-size:15px}
+p{margin:7px 0}#intro ul{padding:14px 16px 14px 34px;line-height:2;background:#eef5f1;border-radius:10px}
+#intro input{accent-color:#006c56}#intro label{display:block;margin:20px 0 14px}
+#diagnosis{border:1px solid #cee0d9;border-radius:10px;background:#fff;margin:12px 0;padding:11px 16px;overflow-wrap:anywhere}
+#diagnosis summary{font-weight:600;color:#006952;cursor:pointer}
+#diagnosis[data-error=true] summary{color:#93431c}
+#diagList{margin:10px 0;max-height:220px;overflow:auto}
+#diagList div{border-top:1px solid #dfebe6;padding:8px 0}
+#diagList small{display:block}
+#diagList .bad{color:#a13c16}
+#work[hidden],#intro[hidden],#confirm[hidden]{display:none}
+.tools{padding:15px 0;gap:12px}.grow{flex:1}
+.grid{display:grid;gap:15px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) clamp(318px,26vw,390px)}
+figure{margin:0;background:#e7eeeb;padding:12px 14px 15px;border-radius:13px;min-width:0}
+figcaption{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:12px}
+figcaption b{font:600 12px system-ui;padding:4px 7px;background:#d3e3dd;border-radius:5px}
+figure+figure b{background:#00745c;color:white}
+.stage{container-type:size;height:clamp(430px,100vh - 308px,780px);display:flex;align-items:center;justify-content:center}
+.pic{position:relative;box-shadow:0 2px 9px #173b3217}
+img{cursor:crosshair;display:block;width:100%;height:100%}
+.pic i{position:absolute;outline:2px solid #136cff;border:1px solid white;box-shadow:0 0 0 3px #fff9;pointer-events:none}
+aside{padding:18px 18px 16px;border-radius:12px;background:white;border:1px solid #dce6e1;min-width:0;overflow-wrap:anywhere}
+select{max-width:100%}#component{width:100%}#rows{margin:16px 0 12px;gap:6px}
+.param{border-radius:10px;padding:14px;background:#edf7f3;margin:12px 0 17px}
+.param input{flex:1;width:55px;min-width:50px}#swatch{padding:3px;flex:0 0 42px;height:38px}.param>div{width:100%}
+.param small{font-size:12px}
+#src{border-top:1px solid #e3eae6;padding-top:13px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:9px 12px;border-radius:6px;background:#f2f5f4;border-left:3px solid #68af95;font:13px/1.65 Consolas,monospace}
+mark{background:#ffe19b;color:#3a321f;border-radius:2px}
+#stateList{padding:0;list-style:none;margin:7px 0 15px}#stateList li{border-bottom:1px solid #e0eae5;padding:7px 0;display:flex;justify-content:space-between;gap:5px;font-size:13px}
+#stateList strong{color:#00765e}
+#stateList li{padding:2px 0;border:0}
+#stateList button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:7px;padding:6px 8px;text-align:left;border-color:transparent}
+#stateList button[aria-current=true]{background:#edf7f3;color:#07533f}
+#stateList strong{white-space:nowrap}
+.pic{overflow:hidden}.tools #downloadAll{color:#00614c;border-color:#84b5a8;font-weight:600}
+.end{border-top:1px solid #d8e4de;padding:13px 0;margin-top:15px}
+.end small{max-width:620px}
+#msg{margin:0 auto 12px;color:#005f4c;font-weight:600;overflow-wrap:anywhere}
+#msg.error{color:#a44222}#msg:empty{display:none}
+#backup{display:block;overflow-wrap:anywhere;margin-bottom:12px}
+dialog{border:none;border-radius:14px;max-width:min(490px,95vw);padding:25px;color:inherit}dialog::backdrop{background:#0c2c2477}
+dialog .row{justify-content:flex-end;margin-top:20px}dialog p{overflow-wrap:anywhere}
+@media(max-width:950px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}aside{grid-column:1/-1}.stage{height:45vh}figure{padding:8px}figcaption{font-size:12px}}
+@media(min-width:951px) and (max-height:820px){
+header{padding-block:8px}.tools{padding-block:8px}.stage{height:clamp(310px,100vh - 256px,570px)}
+aside{padding:12px;max-height:calc(100vh - 198px);overflow:auto}
+figure{padding:9px 11px}.param{padding:10px;margin:8px 0}#rows{margin:10px 0}
+#src{padding-top:8px}pre{margin:7px 0;max-height:90px;overflow:auto;font-size:12px}
+#stateList{margin:4px 0}#stateList li{padding:4px 0}.end{margin-top:8px;padding:7px 0}.end small{max-width:50%}
+}
+#backup{font-size:12px;color:#526e66}#backup[hidden]{display:none}
+.p0{border:0;border-radius:18px;padding:0;color:#163b35;background:white;box-shadow:0 20px 80px #06272030;font:14px/1.55 "Microsoft YaHei",system-ui,sans-serif;width:min(850px,96vw);max-width:96vw;max-height:95vh;overflow:auto}
+.p0::backdrop{background:#102b2a64;backdrop-filter:blur(3px)}
+.p0 *{box-sizing:border-box}
+.p0 button,.p0 select,.p0 input:not([type=checkbox]){font:inherit;color:inherit;background:white;border:1px solid #cbdad5;padding:8px 13px;border-radius:8px;max-width:100%;height:auto;line-height:1.4;min-height:36px}
+.p0 button{cursor:pointer;white-space:nowrap;font-size:13px;font-weight:550}
+.p0 button:hover{background:#edf7f3;border-color:#80b5a6}
+.p0 button:disabled{opacity:.42;cursor:default}
+.p0 input[type=checkbox]{width:16px;height:16px;accent-color:#04715a;cursor:pointer;flex-shrink:0}
+.p0 .pPrimary{background:#006952;color:white;border-color:#006952}
+.p0 .pPrimary:hover{background:#004a3c}
+.p0 button:focus-visible,.p0 input:focus-visible,.p0 select:focus-visible{outline:3px solid #88bfda;outline-offset:2px}
+.p0 .pHead,.p0 .pFoot,.p0 .pLine,.p0 .pProject{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.p0 .pHead,.p0 .pFoot{padding:14px 24px;min-height:56px}
+.p0 .pFoot{border-top:1px solid #e2eae6}
+.p0 .pFoot:empty{display:none}
+.p0 .pHead{border-bottom:1px solid #e2eae6;font-size:17px}
+.p0 .pSpacer{flex:1}
+.p0 .pError{color:#ac3a21}
+.p0 .pMuted,.p0 small{color:#55706a;font-size:13px;line-height:1.65}
+.p0 h2{font-size:26px;line-height:1.35;margin:10px 0}
+.p0 p,.p0 li{margin:9px 0;line-height:1.7;overflow-wrap:anywhere}
+.p0 .wSteps{padding:15px 24px;background:#f3f6f5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.p0 .wSteps b{color:#697c76;font-size:13px;padding-bottom:9px;border-bottom:3px solid #d9e3df}
+.p0 .wSteps .wPast{border-color:#7dc7af}.p0 .wSteps .wNow{color:#006459;border-color:#00715a}
+.p0 .wScroll{padding:18px 25px;overflow:auto;max-height:calc(94vh - 244px);min-height:170px}
+.p0 .wIntro,.p0 .wReady{background:#eef7f3;border-radius:14px;padding:22px 25px}
+.p0 .wIntro .pLine{margin-top:22px}
+.p0 .pProject{margin-bottom:15px;overflow-wrap:anywhere}.p0 .pProject span{flex:1;color:#597069;font-size:13px}
+.p0 .pFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:11px 0}
+.p0 .pFields.wAddress{grid-template-columns:150px minmax(0,1fr)}
+.p0 .pFields.wSize{grid-template-columns:repeat(3,minmax(0,1fr))}
+.p0 label{display:block;font-size:13px;font-weight:500}
+.p0 label input:not([type=checkbox]),.p0 label select{display:block;width:100%;margin-top:5px}
+.p0 .wPage,.p0 .wItem{border:1px solid #d7e3dd;border-radius:11px;padding:14px 18px;margin:12px 0}
+.p0 details summary{font-size:13px;color:#006751;cursor:pointer}
+.p0 #wFilter{flex:1}
+.p0 .wItem>label,.p0 .wAssign label,.p0 .wTrust{display:flex;align-items:center;gap:10px;cursor:pointer}
+.p0 .wItem>label span{flex:1;overflow-wrap:anywhere}
+.p0 .wItem small{display:block}
+.p0 .wItem strong{font:600 15px monospace;color:#07634d}
+.p0 .wItem:has(>label input:checked){background:#f2faf6;border-color:#7dbca6}
+.p0 .wAssign{display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px;padding:9px 0 0 28px}
+.p0 .wAssign details{flex-basis:100%}
+.p0 .wTrust{margin-top:16px;font-size:14px}
+.p0 pre{padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f5f4}
+.p0 #wTip{margin:0 24px 10px}.p0 #wTip:empty{display:none}
+@media(max-width:650px){.p0 .wSteps{grid-template-columns:repeat(2,1fr);padding:10px}.p0 .pFields,.p0 .pFields.wAddress{grid-template-columns:1fr}.p0 .wScroll{padding:14px}.p0 .wPage,.p0 .wItem{padding:10px}.p0 .pHead,.p0 .pFoot{padding:12px}.p0 .wSteps b{padding-bottom:2px}}
+.p0.pAudit{width:min(1140px,96vw)}
+.p0 .laTools{padding:12px 24px 0}
+.p0 .laTools select{max-width:34%}
+.p0 .laTools input[type=number]{width:90px}
+.p0 .laGrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(320px,1fr);gap:20px;padding:16px 24px 8px}
+.p0 .laView{display:grid;place-items:center;border-radius:12px;background:#e7efec;height:clamp(300px,56vh,720px);container-type:size;overflow:hidden}
+.p0 .laPic{position:relative;box-shadow:0 4px 18px #16312810}
+.p0 .laPic img{display:block;width:100%;height:100%;max-height:none;max-width:none;object-fit:fill}
+.p0 .laTools label{display:flex;align-items:center;gap:6px}.p0 .laTools label input:not([type=checkbox]){margin:0}
+.p0 button.laMark{position:absolute;min-width:0;min-height:0;display:block;border:2px dashed #d97417;background:#ffca5514;padding:0;border-radius:4px;box-shadow:0 0 0 1px #fff9}
+.p0 .laMark span{position:absolute;top:-10px;left:-24px;color:white;background:#b1510b;min-width:21px;padding:2px 5px;height:21px;font:600 13px system-ui;border-radius:50%}
+.p0 .laMark.laOn{border:2px solid #0d60c8;background:#3473f012;z-index:2}
+.p0 .laMark.laOn span{background:#0d60c8}.p0 .laMark.laMuted{opacity:.4}
+.p0 .laRight{display:flex;flex-direction:column;gap:12px;min-height:0;height:clamp(300px,56vh,720px)}
+.p0 .laRight select{width:100%;font-weight:600;background:#f3f7f6}
+.p0 .laList{overflow:auto;flex:1;min-height:0;padding-right:5px}
+.p0 .laItem{border-radius:10px;border:1px solid #dce6e0;overflow:hidden;margin-bottom:9px}
+.p0 .laItem.laSelected{background:#edf6ff;border-color:#4484cf}
+.p0 .laItem button.laPick{width:100%;min-width:0;height:auto;display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;text-align:left;white-space:normal;background:none;padding:10px 14px;border:none;gap:3px;overflow-wrap:anywhere}
+.p0 .laItem.laIgnored button.laPick{opacity:.58}
+.p0 .laItem b{font-size:15px}.p0 .laItem small{font-weight:600;color:#a64d10;font-size:12px}
+.p0 .laExtra,.p0 .laEmpty{font-size:13px;color:#395e64;padding:0 14px 12px}
+.p0 .laExtra .pLine{margin-top:10px}
+.p0 .laEmpty{padding:24px;background:#eef7f3;border-radius:12px}
+.p0 #laStatus{margin:2px 24px 13px;font-size:13px;overflow-wrap:anywhere}
+@media(max-width:770px){.p0 .laGrid{grid-template-columns:minmax(0,1fr);gap:12px;padding:12px}.p0 .laView{height:42vh}.p0 .laRight{height:auto}.p0 .laTools{padding:10px 12px 2px}}
+
+#health.attention{background:#fff3db;color:#934719;border-color:#e7b476;font-weight:600}
+#runProblems{padding:15px 20px;border-radius:12px;background:#fff2e5;color:#76380f;overflow-wrap:anywhere}#impact{margin:12px 0;padding:10px 13px;border:1px solid #d9e6db;border-radius:10px;overflow-wrap:anywhere}#impact[open]{background:#fff9e9}#impact summary{cursor:pointer;font-size:14px;font-weight:650}#impactText{font-size:13px;white-space:pre-line}#impactNote{font-size:12px;display:block;color:#596458;margin:8px 0}#vp{overflow-wrap:anywhere;max-width:300px}#runProblems[hidden]{display:none}
+.p0 .laToolsRow{display:flex;gap:8px;min-width:0}.p0 .laToolsRow select{min-width:0}.p0 .laToolsRow #laOnly{width:136px;flex-shrink:0}.p0 .laToolsRow #laFrame{flex:1}.p0 .laRight{min-width:0}.p0 .laToolsRow #laOnly:not([value=all]){border-color:#599e8b}</style></head>
+<body><header><b>原型对照台</b><span>动态项目</span><small id="project">本机连接</small></header>
+<main>
+<section id="intro"><small>本机项目 · 手动确认写回</small><h1>在运行中的项目里试改参数</h1>
+<p>先把效果放到测试画面里看。确认后只替换源文件中的选定值，自动备份并重新打开每个登记的状态。</p>
+<ul id="summary"></ul><p class="muted">测试页面会运行项目本身的脚本。请使用可信的本机项目与虚构数据，先关闭会产生真实业务操作的功能。不要分享本次连接地址。</p>
+<details id="diagnosis" hidden><summary id="diagTitle">接入检查</summary><div id="diagList"></div><p id="diagHint" class="muted"></p><button id="diagExport">下载给开发 AI 的检查说明</button></details>
+<label><input type="checkbox" id="trust"> 我已确认这是可信的本地测试项目</label><button id="connect" class="primary" disabled>读取运行画面</button></section>
+<section id="work" hidden>
+<div class="tools"><h2 id="name"></h2><select id="state" aria-label="页面状态"></select><small id="vp"></small><div class="grow"></div><button id="health">页面检查</button><button id="read">重新读取项目</button><button id="download">下载当前实装快照</button><button id="downloadAll" title="包含所有登记画面、文字与样式，不含源文件和未写入的试改">导出全部画面</button></div>
+<div class="grid">
+<figure><figcaption><b>A</b><span id="leftTitle">项目当前版本</span></figcaption><div class="stage"><div class="pic"><img id="a" alt="调整之前"><i hidden></i></div></div></figure>
+<figure><figcaption><b>B</b><span id="rightTitle">等待预览</span></figcaption><div class="stage"><div class="pic"><img id="b" alt="查看调整"><i hidden></i></div></div></figure>
+<aside>
+<h3>选择组件</h3><select id="component" aria-label="目标组件"></select>
+<nav id="rows"></nav>
+<section id="fields">
+<div class="param"><div><b id="label"></b>　<small id="now"></small></div><input id="swatch" type="color" aria-label="取色" hidden><input id="value" aria-label="参数新值"><span id="unit"></span><button class="primary" id="preview">试改预览</button></div>
+<div id="src"><b id="location"></b><pre><span id="prefix"></span><mark id="literal"></mark><span id="suffix"></span></pre></div>
+<details id="impact"><summary id="impactTitle"></summary><small id="impactRule"></small><p id="impactText"></p><small id="impactNote">按画面计数，重复出现会多次计算。选择器匹配仅提示可能影响，试改只临时改变目标。需另查未打开的页面、继承与其他引用。</small><button id="impactSave">下载影响清单</button></details><h3 id="cases">关联状态</h3><ul id="stateList"></ul>
+<p id="desc" class="muted"></p>
+</section></aside></div>
+<div class="end"><small>每次写回一个参数。会复查登记组件的文字、边界和样式。未登记的页面与实际手感仍需另验。</small><div class="grow"></div>
+<button id="restore">还原上一次写回</button><button class="primary" id="commit" disabled>写回原项目</button></div>
+</section>
+<section id="runProblems" hidden></section><p id="msg" role="status"></p><details id="backup" hidden><summary>查看本机备份位置</summary><small id="backupPath"></small></details>
+<dialog id="confirm"><h2 id="question"></h2><p id="change"></p><p class="muted">操作前会备份原文件。若检测到其他人改过文件，本次操作会停止。请等待核对完成后再关闭本机工具。</p><div class="row"><button id="cancel">取消</button><button class="primary" id="yes">确认</button></div></dialog>
+</main><script>
+'use strict'
+const $=id=>document.getElementById(id),set=(id,text)=>$(id).textContent=text,key=location.hash.slice(1)
+let state=null,selected='',trial=null,previous=null,active=0,busy=false,mode='',info,dirty=false
+const row=()=>state.rows.find(r=>r.key===selected)
+function say(s,bad=false){set('msg',s);$('msg').className=bad?'error':'';if(bad)$('msg').scrollIntoView({block:'nearest'})}
+async function send(action,params={}){
+ const response=await fetch('/operation',{method:'POST',headers:{'Content-Type':'application/json','X-Local-Session':key},body:JSON.stringify({action,...params})})
+ const out=await response.json()
+ if(!response.ok){if(out.frames)displayFailures(out.frames);throw Error(out.error||'操作未完成。')}
+ return out
+}
+function buttons(){
+ $('connect').disabled=busy||!info||info.checks.some(r=>r.reason)||!$('trust').checked
+ if(!state)return
+ $('commit').disabled=busy||!trial
+ $('restore').disabled=busy||!state.canUndo
+ $('preview').disabled=busy||!row()||!!row().reason||$('value').value===row()?.current
+}
+async function operation(text,fn){
+ if(busy)return
+ busy=true;displayFailures([]);say(text);document.querySelectorAll('button,select,input').forEach(b=>b.disabled=true)
+ try{await fn()}catch(e){
+  trial=null;previous=null
+  if(state)draw()
+  say((e instanceof TypeError?'本机连接已断开，请重新启动。':e.message),true)
+ }finally{
+  busy=false;document.querySelectorAll('button,select,input').forEach(b=>b.disabled=false);buttons()
+ }
+}
+function createLayoutPanel(loadStatic){
+ const panel=document.createElement('dialog')
+ panel.className='p0 pAudit';panel.id='layoutPanel'
+ document.body.append(panel)
+ const q=s=>panel.querySelector(s),all=s=>Array.from(panel.querySelectorAll(s))
+ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+ const keyName={touch:'点击区域偏小',cover:'组件遮挡',cut:'文字截断',spill:'内容溢出'}
+ const tips={touch:'可加大按钮内边距或扩大点击区域，确认没有误触相邻按钮。36 px 是本工具的体验提醒值。',cut:'检查容器宽高、换行和行数限制，保留原文。',spill:'检查固定宽度、容器内边距和裁切设置。',cover:'检查浮层位置、层级和点击区域。'}
+ const btn=(cmd,text,cls='')=>'<button data-la="'+cmd+'" class="'+cls+'">'+text+'</button>'
+ let filter='all',frames=[],at=0,focus=0,token=0,project=null,locate=null,dismiss=new Set(),sizes=[390,660],fromDemo=false,repaired=false
+ function validate(f){
+  const a=f.layout
+  if(!a)return
+  const {width:w,height:h}=f.viewport
+  const ok=(a.limited===undefined||typeof a.limited==='boolean')&&a.format==='ui-layout-check/1'&&['static','registered'].includes(a.scope)&&Number.isInteger(a.checked)&&a.checked>=0&&a.checked<=320&&Array.isArray(a.items)&&a.items.length<=100&&a.items.every(i=>{
+   if(!i||![i.name,i.key,i.detail].every(s=>typeof s==='string'&&s.length<=180)||typeof i.kind!=='string'||!Object.hasOwn(keyName,i.kind)||!Array.isArray(i.box)||i.box.length!==4||!i.box.every(Number.isFinite))return false
+   const [x,y,b,c]=i.box
+   return x>=0&&y>=0&&b>0&&c>0&&x+b<=w+.05&&y+c<=h+.05
+  })
+  if(!ok)throw Error('快照中的布局检查记录有误，请重新采集。')
+ }
+ function init(){
+  ++token;frames=[];at=focus=0;project=locate=null;dismiss.clear();fromDemo=repaired=false
+  panel.innerHTML='<div class="pHead"><b>原型对照台　/　页面检查</b><span class="pSpacer"></span>'+btn('close','关闭')+'</div><div id="laBody"></div><div id="laStatus" role="status"></div><div id="laActions" class="pFoot"></div>'
+  if(!panel.open)panel.showModal()
+ }
+ const status=(s,bad=false)=>{const node=q('#laStatus');if(node){node.textContent=s;node.className=bad?'pError':'pMuted'}}
+ const includesFrame=(f,j,v)=>v==='all'||v==='missing'&&!f.layout||f.layout?.items.some((it,i)=>!dismiss.has(code(i,j))&&(v==='open'||v===it.kind||v==='new'&&it.newHere))
+ const wants=(f,j)=>includesFrame(f,j,filter)
+ const code=(i,k=at)=>k+'-'+i
+ const positionNote=f=>(f.inner?.outer?'外层 '+f.inner.outer+' 下滚 '+f.inner.outerTop+' px。':'')+(f.inner?.box?'列表内下滚 '+f.inner.top+' px。':'')+(f.inner?.target?'定位目标 '+f.inner.target+'。':'')
+ function show(){
+  const f=frames[at],a=f.layout,{width:w,height:h}=f.viewport,items=a?.items||[]
+  const filters=[['all','全部画面'],['open','有待看项'],['new','试改新增'],['missing','未采集'],...Object.entries(keyName)].filter(([v])=>v!=='new'||frames.some(x=>x.layout?.items.some(h=>h.newHere)))
+  const num=v=>frames.filter((fo,k)=>includesFrame(fo,k,v)).length
+  const menu=frames.length>1?'<select id="laOnly" aria-label="筛选画面">'+filters.map(([v,t])=>'<option value="'+v+'" '+(filter===v?'selected':'')+(num(v)?'':' disabled')+'>'+t+' · '+num(v)+'</option>').join('')+'</select>':''
+  const choices=frames.map((ff,j)=>!wants(ff,j)?'':'<option value="'+j+'" '+(at===j?'selected':'')+'>'+esc(ff.name)+' · '+ff.viewport.width+' × '+ff.viewport.height+'　'+(ff.layout?ff.layout.items.length+' 项':'未采集')+'</option>').join('')
+  const bars=loadStatic&&!locate?'<div class="pLine laTools"><input hidden type="file" accept=".html,.htm,.zip,.json" id="laFile">'+btn('file','打开网页或快照')+btn('demo',fromDemo?'重置示例':'试用示例')+(fromDemo?btn('repaired',repaired?'看原版':'检查修复版','pPrimary'):'')+(project?.pages?.length>1?'<select id="laPage" aria-label="代码包页面">'+project.pages.map((p,j)=>'<option value="'+j+'" '+(project.page===p?'selected':'')+'>'+esc(p)+'</option>').join('')+'</select>':'')+'</div>':''
+  const resize=project?'<div class="pLine laTools"><label>宽 <input type="number" id="laWidth" value="'+w+'"></label> × <label>高 <input type="number" id="laHeight" value="'+h+'"></label>'+btn('check','重新检查')+btn('multi','检查 4 种宽度')+'</div>':''
+  const boxes=items.map((i,j)=>{
+   const [x,y,b,c]=i.box
+   return '<button data-la="pick-'+j+'" class="laMark '+(j===focus?'laOn ':'')+(dismiss.has(code(j))?'laMuted':'')+'" aria-label="查看第 '+(j+1)+' 项" style="left:'+x/w*100+'%;top:'+y/h*100+'%;width:'+b/w*100+'%;height:'+c/h*100+'%"><span>'+(j+1)+'</span></button>'
+  }).join('')
+  const cards=items.map((i,j)=>{
+   const ignored=dismiss.has(code(j))
+   return '<div class="laItem'+(j===focus?' laSelected':'')+(ignored?' laIgnored':'')+'"><button class="laPick" data-la="pick-'+j+'"><small>'+(j+1)+'　'+keyName[i.kind]+(i.newHere?' · 试改新增':'')+(i.soft?' · 可能有意设置':'')+(ignored?' · 已忽略':'')+'</small><b>'+esc(i.name)+'</b><span>'+esc(i.detail)+'</span></button>'+
+   (j===focus?'<div class="laExtra">'+tips[i.kind]+'<div class="pLine">'+btn('ignore',ignored?'恢复提醒':'这项可忽略')+(locate?btn('locate','回到页面定位','pPrimary'):'')+'</div></div>':'')+'</div>'
+  }).join('')
+  const remaining=items.filter((_,j)=>!dismiss.has(code(j))).length
+  q('#laBody').innerHTML=bars+resize+'<div class="laGrid"><div><div class="laView"><div class="laPic" style="aspect-ratio:'+w+'/'+h+';width:min(100cqw,'+(100*w/h)+'cqh,'+w+'px)"><img src="'+f.src+'" alt="待检查画面">'+boxes+'</div></div></div>'+
+   '<div class="laRight"><div class="laToolsRow">'+menu+'<select id="laFrame"  aria-label="查看画面">'+choices+'</select></div><div class="pLine"><b>'+(a?remaining+' 项待看':'未采集检查记录')+'</b><span class="pSpacer"></span><small>'+(a?'已看 '+a.checked+' 个'+(a.scope==='registered'?'登记':'可见')+'组件':'旧版快照')+'</small></div>'+
+   '<div class="laList">'+(cards||'<div class="laEmpty"><b>'+(a?'当前范围未发现明显问题':'需要重新导出快照')+'</b><p>'+(a?'仍需核对文字是否好读、浮层是否符合预期，并手动试点关键按钮。':'截图无法证明文字是否完整。请从新版连接工具重新导出。')+'</p></div>')+'</div></div></div>'
+  const scope=positionNote(f)+(f.scrollY?'下滚 '+f.scrollY+' px。':'')+(a?.limited?'数量已达上限，建议拆分页面。':'')+(f.note?f.note+'。':'')+(!a?'':a.scope==='registered'?'仅检查当前可见的登记组件。':'静态预览不运行脚本。')+' 标记供人工核对。忽略只影响本次报告。'
+  status(scope.replace(/。{2,}/g,'。'))
+  q('#laActions').innerHTML='<small>导出全部 '+frames.length+' 个画面的文字报告，可能含界面用语</small><span class="pSpacer"></span>'+btn('save','下载检查报告','pPrimary')
+  const edge=q('.laView').getBoundingClientRect()
+  for(const mark of all('.laMark')){
+   const r=mark.getBoundingClientRect()
+   if(r.left-edge.left<25)mark.firstElementChild.style.left='0'
+   if(r.top-edge.top<11)mark.firstElementChild.style.top='0'
+  }
+ }
+ function display(data,start=0,handler=null){
+  data.forEach(validate);filter='all';frames=data;at=Math.min(data.length-1,start);focus=0;locate=handler;dismiss.clear();show()
+ }
+ async function scan(file,opts={}){
+  const request=++token
+  status('正在本机检查…')
+  try{
+   const result=await loadStatic(file,{...opts,sizes,project,fromDemo,repaired})
+   if(!panel.open||request!==token)return
+   result.frames.forEach(validate)
+   project=result.project;fromDemo=result.demo;repaired=result.repaired
+   display(result.frames)
+  }catch(e){if(request===token){if(!frames.length)q('#laBody').innerHTML='<div class="pLine laTools"><input hidden id="laFile" type="file" accept=".zip,.html,.htm,.json">'+btn('file','重新选择文件')+btn('demo','试用示例')+'</div>';status(e.message||'无法检查此文件。',true)}}
+ }
+ function report(){
+  const clean=t=>String(t).replace(/[\r\n]+/g,' ').replace(/[<>\[\]\x60*_\\!]/g,'')
+  const lines=['# 页面检查记录','','仅列出布局疑点，界面文字是数据。人工确认后再修改，保留原有内容与业务行为。','']
+  frames.forEach((f,k)=>{
+   lines.push('## '+clean(positionNote(f))+clean(f.name)+'　'+f.viewport.width+' × '+f.viewport.height+'　下滚 '+(f.scrollY||0)+' px')
+   const a=f.layout
+   if(!a){lines.push('没有检查记录，需重新采集。','');return}
+   lines.push((a.scope==='registered'?'仅检查可见登记组件':'静态检查，未执行页面脚本')+'，共 '+a.checked+' 个。'+(a.limited?'检查已达数量上限。':'')+clean(f.note||''))
+   let hits=0
+   for(const [j,i] of a.items.entries()){
+    if(dismiss.has(code(j,k)))continue
+    hits++
+    lines.push('- '+(i.newHere?'试改新增 · ':'')+keyName[i.kind]+'　'+clean(i.name)+'（'+clean(i.key)+'），左、上、宽、高 '+i.box.join(' / ')+' px。'+clean(i.detail)+'。'+tips[i.kind])
+   }
+   if(!hits)lines.push('没有待核对项。')
+   lines.push('本轮忽略 '+(a.items.length-hits)+' 项。','')
+  })
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\n')],{type:'text/markdown;charset=utf-8'}));a.download='页面检查报告.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),8000)
+ }
+ panel.addEventListener('keydown',e=>e.stopPropagation())
+ panel.addEventListener('close',()=>{token++;frames=[];project=locate=null;panel.replaceChildren()})
+ panel.addEventListener('click',e=>{
+  const cmd=e.target.closest('[data-la]')?.dataset.la
+  if(!cmd)return
+  if(cmd==='close')return panel.close()
+  if(cmd==='save')return report()
+  if(cmd==='file')return q('#laFile').click()
+  if(cmd==='demo'){sizes=[390,660];return scan(null,{demo:true})}
+  if(cmd==='repaired')return scan(null,{demo:true,fixed:!repaired})
+  if(cmd==='multi'||cmd==='check'){
+   sizes=[+q('#laWidth').value,+q('#laHeight').value]
+   return scan(null,{multi:cmd==='multi'})
+  }
+  if(cmd.startsWith('pick-'))focus=+cmd.split('-')[1]
+  if(cmd==='ignore'){const k=code(focus);dismiss[dismiss.has(k)?'delete':'add'](k)}
+  if(cmd==='ignore'&&!wants(frames[at],at)){
+   const first=frames.findIndex(wants)
+   if(first<0)filter='all';else{at=first;focus=0}
+  }
+  if(cmd==='locate'){
+   const row=frames[at].layout.items[focus]
+   locate(at,row);panel.close();return
+  }
+  show()
+  q('.laSelected')?.scrollIntoView({block:'nearest'})
+ })
+ panel.addEventListener('change',e=>{
+  if(e.target.id==='laOnly'){
+   filter=e.target.value
+   if(!wants(frames[at],at))at=frames.findIndex(wants)
+   focus=0;show()
+  }
+  if(e.target.id==='laFrame'){at=+e.target.value;focus=0;show()}
+  if(e.target.id==='laPage')scan(null,{page:+e.target.value})
+  if(e.target.id==='laFile'&&e.target.files.length){const f=e.target.files[0];e.target.value='';scan(f)}
+ })
+ return {open(){init();sizes=[390,660];return scan(null,{demo:true})},view(data,i,handler){init();display(data,i,handler)}}
+}
+
+const issuesPanel=createLayoutPanel()
+const group=()=>trial?.frames||state.frames
+const issueCount=frames=>frames.reduce((n,f)=>n+(f.layout?.items.length||0),0)
+function newFindings(){
+ if(!trial)return 0
+ let count=0
+ for(const [j,f] of trial.frames.entries()){
+  const existing=state.frames[j].layout?.items||[]
+  for(const hit of f.layout?.items||[])if(!existing.some(h=>h.key===hit.key&&h.kind===hit.kind))count++
+ }
+ return count
+}
+function updateHealth(){
+ const n=issueCount(group()),extra=newFindings()
+ $('health').textContent=(trial?'检查试改':'页面检查')+' · '+n+' 项'+(extra?'　新增 '+extra:'')
+ $('health').classList.toggle('attention',n>0)
+}
+$('health').onclick=()=>{
+ if(busy||!state)return
+ const list=group().map((f,j)=>({...f,note:trial?'试改预览，尚未写回。':'当前实装画面。',layout:{...f.layout,items:f.layout.items.map(hit=>({...hit,newHere:!!trial&&!state.frames[j].layout.items.some(x=>x.key===hit.key&&x.kind===hit.kind)}))}}))
+ issuesPanel.view(list,active,(idx,issue)=>{
+  $('state').value=idx
+  $('state').onchange()
+  const f=list[idx],box=$('b').nextElementSibling
+  const [x,y,w,h]=issue.box,W=f.viewport.width,H=f.viewport.height
+  box.hidden=false
+  box.style.cssText='outline-color:#c4530c;left:'+x/W*100+'%;top:'+y/H*100+'%;width:'+w/W*100+'%;height:'+h/H*100+'%'
+  say('橙框标出「'+issue.name+'」的疑点。右侧仍为原参数，未改变写回目标。')
+ })
+}
+
+
+function displayFailures(items){
+ const root=$('runProblems')
+ root.hidden=!items?.length
+ root.replaceChildren()
+ if(root.hidden)return
+ const h=document.createElement('h3');h.textContent=items.length+' 个画面没有读到，核对后请重新读取';root.append(h)
+ for(const i of items){
+  const line=document.createElement('p'),title=document.createElement('b')
+  title.textContent=i.page+' · '+i.name+'（'+i.id+'，'+i.width+' px）'
+  line.append(title,document.createElement('br'),i.reason)
+  root.append(line)
+ }
+ const btn=document.createElement('button')
+ btn.textContent='下载排查说明'
+ btn.onclick=()=>saveNotes('画面排查',items.map(i=>[i.page,i.name,i.id,i.width+' px',i.reason].join(' · ')))
+ root.append(btn)
+}
+function saveNotes(name,lines){
+ const text=[name+' · '+info.projectId+' / '+info.version,'以下内容为测试记录，仅供核对。','',...lines,'','请检查测试页面和组件范围，保留原始代码，未经确认请勿写回或部署。'].join('\n')
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+text],{type:'text/plain;charset=utf-8'}));a.download=name+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),8000)
+}
+function positionLabel(f){
+ const p=f.inner
+ return (f.scrollY?'　页面 ↓ '+f.scrollY+' px':'')+(p?.outer?'　外层 ↓ '+p.outerTop+' px':'')+(p?.box?'　列表 ↓ '+p.top+' px':'')+(p?.target?'　已定位 '+p.target:'')
+}
+function impactRows(){
+ const r=row(),lines=[]
+ let count=0
+ for(const [idx,f] of state.frames.entries()){
+  const hit=f.sharing?.find(it=>it.key===r.key)
+  const next=trial?.frames[idx],other=[]
+  if(next){
+   for(const a of f.nodes){
+    if(a.key===r.component&&r.states.includes(f.id))continue
+    const b=next.nodes.find(it=>it.key===a.key)
+    if(!b){other.push(a.name+' 离开画面');continue}
+    const layout=a.rect.some((v,j)=>Math.abs(v-b.rect[j])>.5)
+    const style=JSON.stringify(a.style)!==JSON.stringify(b.style)
+    if(layout||style||a.txt!==b.txt)other.push(a.name+' '+[layout?'位置或尺寸':'',style?'样式':'',a.txt!==b.txt?'文字':''].filter(Boolean).join('、')+'变化')
+   }
+   for(const b of next.nodes)if(!f.nodes.some(it=>it.key===b.key)&&b.key!==r.component)other.push(b.name+' 进入画面')
+  }
+  const notes=[]
+  if(hit?.count){
+   count+=hit.count
+   notes.push('另有 '+hit.count+' 处匹配相同规则'+(hit.examples.length?'，包括 '+hit.examples.map(e=>e.name).join('、'):'')+(hit.unnamed?'，其中 '+hit.unnamed+' 处未登记':'')+(hit.hidden?'，其中 '+hit.hidden+' 处不在画面内':''))
+  }
+  if(hit?.unknown)notes.push('无法确认这条规则的完整范围')
+  if(other.length)notes.push('试改联动 '+other.length+' 处 · '+other.slice(0,8).join('、')+(other.length>8?' 等':''))
+  if(notes.length)lines.push(f.name+' · '+f.viewport.width+'px　'+notes.join('。'))
+ }
+ if(r.variable)lines.push('使用变量 '+r.variable+'。其他选择器和文件也可能引用同一个值。')
+ if(!r.sharedRule)lines.push('固定值只能核对已登记画面，其他组件实例需手工核对。')
+ return {count,lines}
+}
+function showImpact(){
+ const {count,lines}=impactRows()
+ const r=row()
+ set('impactTitle',count?'其他 '+count+' 处可能共用样式':lines.length?'查看关联影响':'已查画面未发现其他匹配项')
+ set('impactText',lines.join('\n')||'没有发现其他匹配的组件。')
+ set('impactRule',r.file+' · '+(r.sharedRule||r.label))
+ $('impact').open=!!count||!!(trial&&lines.length)
+ $('impactSave').onclick=()=>saveNotes('修改影响清单',[$('impactRule').textContent,r.label+'　'+r.raw+(trial?' → '+trial.next:'（尚未试改）'),$('impactText').textContent,$('impactNote').textContent])
+}
+
+
+function diagnosis(){
+ const live=!!state,rows=info.checks.map(it=>{
+  const r=state?.rows.find(r=>r.key===it.key)
+  return {...it,line:r?.line??it.line,reason:r?.reason??it.reason}
+ })
+ const bad=rows.filter(r=>r.reason).length
+ const details=$('diagnosis'),list=$('diagList')
+ if(live&&details.parentElement===$('intro'))$('backup').after(details)
+ details.hidden=false;details.dataset.error=String(!!bad)
+ if(bad)details.open=true
+ const label=live?'运行值与源码核对':'接入检查 · 仅核对源码'
+ set('diagTitle',label+'　'+(rows.length-bad)+' / '+rows.length+' 项匹配'+(bad?'　'+bad+' 项需处理':''))
+ list.replaceChildren()
+ const lines=[]
+ for(const r of rows){
+  const el=document.createElement('div'),note=document.createElement('small')
+  const id=r.component+' · '+r.label+'（'+r.key+'）　'+r.file+(r.line?' 第 '+r.line+' 行':'')+'　'+r.states+' 个状态'
+  const result=r.reason||(live?'已核对运行值':'已定位，待读取运行画面')
+  el.textContent=id;note.textContent=result;note.className=r.reason?'bad':''
+  el.append(note);list.append(el);lines.push(id+'　'+result)
+ }
+ set('diagHint',(!live&&bad?'请先修复定位问题，再重启连接。':'')+'说明包含相对路径和参数名，分享前请检查。不会自动发送。')
+ $('diagExport').onclick=()=>{
+  const content=['原型对照台 · '+label,'项目 '+info.projectId+' / '+info.version,'',...lines,'','请在可信测试副本里逐项核对未匹配的参数。检查选择器是否唯一、样式是否被覆盖、组件状态与当前构建是否一致。只调整接入清单或提出修复建议，不要替我确认写回或部署。'].join('\n')
+  const url=URL.createObjectURL(new Blob(['\uFEFF'+content],{type:'text/plain;charset=utf-8'})),a=document.createElement('a')
+  a.href=url;a.download='调参接入检查.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),8000)
+ }
+}
+function markFrame(f,target){
+ const im=$(target),w=f.viewport.width,h=f.viewport.height
+ im.src=f.src;im.parentElement.style.cssText='aspect-ratio:'+w+'/'+h+';width:min('+w+'px,100cqw,'+(w*100/h)+'cqh)'
+ const node=f.nodes.find(n=>n.key===row()?.component),box=im.nextElementSibling
+ box.hidden=!node
+ if(node){const [x,y,c,d]=node.rect;box.style.cssText='left:'+x/w*100+'%;top:'+y/h*100+'%;width:'+c/w*100+'%;height:'+d/h*100+'%'}
+ im.onclick=e=>{
+  if(busy)return
+  const r=im.getBoundingClientRect(),x=(e.clientX-r.left)*w/r.width,y=(e.clientY-r.top)*h/r.height
+  const n=f.nodes.filter(n=>state.rows.some(b=>b.component===n.key&&b.states.includes(f.id))).filter(n=>{const [l,t,a,b]=n.rect;return x>=l&&x<=l+a&&y>=t&&y<=t+b}).sort((a,b)=>a.rect[2]*a.rect[3]-b.rect[2]*b.rect[3])[0]
+  if(!n)return say('这里还没有登记可调参数，请在右侧选择组件。')
+  if(row()?.component!==n.key)pick(state.rows.find(b=>b.component===n.key&&b.states.includes(f.id)).key)
+ }
+}
+function showFrames(){
+ markFrame(previous?.frames[active]||state.frames[active],'a')
+ markFrame(trial?.frames[active]||state.frames[active],'b')
+ set('leftTitle',previous?'写回前':'项目当前版本')
+ set('rightTitle',trial?'试改效果 · 尚未写入':previous?'已重新运行 · 参数核对通过':'与当前版本相同')
+}
+function currentReadReset(){
+ trial=previous=null;$('intro').hidden=false;$('work').hidden=true;diagnosis()
+}
+function draw(){
+ $('intro').hidden=true;$('work').hidden=false
+ const f=state.frames[active],choices=state.rows.filter(r=>r.states.includes(f.id))
+ set('name','运行状态');set('vp',f.viewport.width+' × '+f.viewport.height+' px'+positionLabel(f))
+ set('downloadAll','导出全部 '+state.frames.length+' 个画面')
+ $('state').replaceChildren(...state.frames.map((f,i)=>new Option(f.name,i,false,i===active)))
+ if(!choices.some(r=>r.key===selected)){selected=choices[0]?.key||'';trial=null}
+ const components=[...new Set(choices.map(r=>r.component))]
+ $('component').replaceChildren(...components.map(c=>new Option(f.nodes.find(n=>n.key===c)?.name||c,c,false,c===row()?.component)))
+ $('rows').replaceChildren()
+ $('fields').hidden=!row()
+ showFrames();updateHealth()
+ if(!row()){say('这个画面尚未登记可调组件。');buttons();return}
+ const r=row()
+ for(const it of choices.filter(b=>b.component===r.component)){
+  const btn=document.createElement('button');btn.textContent=it.label;btn.dataset.key=it.key
+  btn.setAttribute('aria-pressed',String(it.key===selected));btn.onclick=()=>{if(selected!==it.key)pick(it.key)}
+  $('rows').append(btn)
+ }
+ set('label',r.label);set('now','当前 '+r.current+r.displayUnit);set('unit',r.displayUnit)
+ $('value').type=r.kind==='color'?'text':'number';$('value').step='any';$('value').value=trial?.value||r.current
+ $('swatch').hidden=r.kind!=='color'
+ if(!$('swatch').hidden)$('swatch').value=$('value').value
+ set('location',r.file+' · 第 '+r.line+' 行');set('prefix',r.left);set('literal',r.raw);set('suffix',r.right)
+ set('desc',r.reason||(trial?'试改仅对目标组件临时生效。写回后将重新核对真实页面。':'可点左右画面选择已登记组件。预览不会更改项目文件。'))
+ showImpact()
+ set('cases','关联状态 · '+r.states.length)
+ $('stateList').replaceChildren()
+ for(const entry of state.frames.filter(f=>r.states.includes(f.id))){
+  const li=document.createElement('li'),value=document.createElement('strong')
+  const jump=document.createElement('button')
+  jump.textContent=entry.name+' · '+entry.viewport.width+'px'
+  jump.setAttribute('aria-current',String(f.id===entry.id))
+  jump.onclick=()=>{if(busy||entry.id===f.id)return;$('state').value=state.frames.indexOf(entry);$('state').onchange()}
+  value.textContent=r.reason?'需要核对':trial?r.current+' → '+trial.value+r.displayUnit:previous?'已核对 '+r.current+r.displayUnit:r.current+r.displayUnit
+  jump.append(value);li.append(jump);$('stateList').append(li)
+ }
+ dirty=false;buttons()
+}
+function pick(k){trial=previous=null;selected=k;draw();say('')}
+function invalidate(){
+ if(trial||previous){
+  const next=$('value').value
+  trial=previous=null;draw();$('value').value=next
+  say('参数有变，请重新预览。')
+ }
+ dirty=true;buttons()
+}
+$('trust').onchange=buttons
+$('value').oninput=()=>{invalidate();if(row().kind==='color'&&/^#[0-9a-f]{6}$/i.test($('value').value))$('swatch').value=$('value').value}
+$('swatch').oninput=()=>{$('value').value=$('swatch').value;invalidate()}
+$('state').onchange=()=>{
+ const v=$('value').value;active=+$('state').value
+ const same=row()?.states.includes(state.frames[active].id);draw()
+ if(same&&!trial){$('value').value=v;buttons()}
+}
+$('component').onchange=()=>pick(state.rows.find(r=>r.component===$('component').value&&r.states.includes(state.frames[active].id)).key)
+$('connect').onclick=$('read').onclick=()=>operation('正在打开登记的测试页面，读取实际位置与样式…',async()=>{
+ state=null;currentReadReset();state=await send('read');trial=previous=null;active=0;draw();diagnosis();say('已读取 '+state.frames.length+' 个运行画面。')
+})
+$('preview').onclick=()=>operation('正在本机试改，原文件还没动…',async()=>{
+ const value=$('value').value
+ trial={...await send('preview',{key:selected,value,revision:state.revision}),value}
+ previous=null;draw();say(newFindings()?'试改新增 '+newFindings()+' 项布局疑点，请先点「检查试改」核对。':'试改完成。切换状态查看关联画面，确认后再写回。')
+})
+function confirmAction(kind){
+ mode=kind
+ const r=row(),write=kind==='commit'
+ set('question',write?'将这个值写回项目？':'还原上一次写回？')
+ set('change',write?r.file+' 第 '+r.line+' 行 · '+r.label+'　'+r.raw+' → '+trial.next+'。会影响使用这条规则的所有页面。':'恢复最近一次成功写入前的文件内容。若文件有其他修改，将停止。')
+ if(write){
+  const {count,lines}=impactRows()
+  if(count||lines.length)$('change').textContent+=' '+(count?'另有 '+count+' 处可能共用样式。':'请核对关联影响。')+lines.slice(0,2).join('。').slice(0,250)
+ }
+ if(write&&issueCount(group()))$('change').textContent+=' 试改画面有 '+issueCount(group())+' 项布局疑点，其中 '+newFindings()+' 项为新增。可取消后点「检查试改」查看。'
+ set('yes',write?'备份并写回':'确认还原')
+ $('confirm').showModal()
+}
+$('commit').onclick=()=>confirmAction('commit')
+$('restore').onclick=()=>confirmAction('undo')
+$('cancel').onclick=()=>$('confirm').close()
+$('yes').onclick=()=>{
+ $('confirm').close()
+ operation('正在备份、更新原文件、重新读取项目并核对…',async()=>{
+  const result=await send(mode,{revision:state.revision,confirm:true,ticket:trial?.ticket})
+  previous=state;state=result.data;trial=null;draw();diagnosis();say(result.message)
+  $('backup').hidden=!result.backup;$('backup').open=false;set('backupPath',result.backup||'')
+ })
+}
+function downloadShots(all){return operation('正在准备运行快照…',async()=>{
+ const shots=await send('snapshot',{revision:state.revision})
+ const m=shots[active],a=document.createElement('a')
+ const record=all?{format:'ui-snapshots/1',projectId:m.projectId,version:m.version,shots}:m
+ const blob=new Blob([JSON.stringify(record)],{type:'application/json'})
+ if(all&&blob.size>100*1024*1024)throw Error('画面总量超过 100 MB，请分开下载当前实装快照。')
+ a.download=m.projectId+(all?'.snapshots.json':'-'+m.states[0].id+'.implementation.json')
+ a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),8000)
+ say((all?'已请求下载 '+shots.length+' 个画面。请在「项目验收」中导入这个文件。':'已请求下载当前状态的实装快照。可在「HTML 对比」中导入。')+'只包含已读取的实装画面与组件数据，不含临时试改。')
+})}
+$('download').onclick=()=>downloadShots(false)
+$('downloadAll').onclick=()=>downloadShots(true)
+window.addEventListener('beforeunload',e=>{if(busy){e.preventDefault();e.returnValue=true}})
+if(location.protocol!=='http:'||!key)say('请通过「运行示例」或「连接我的项目」启动本机工具。',true)
+else operation('正在核对项目清单…',async()=>{
+ info=await send('info');set('project',info.projectId+'　/　'+info.version);diagnosis()
+ for(const s of ['项目　'+info.projectId,'状态　'+info.entries.join('、'),'允许调整　'+info.count+' 个参数','只会修改　'+info.files.join('、')]){
+  const li=document.createElement('li');li.textContent=s;$('summary').append(li)
+ }
+ say('')
+})
+</script></body></html>
